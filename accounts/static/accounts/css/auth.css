@@ -1,0 +1,120 @@
+/* =========================================================
+   Workloop: auth.css
+   Login and register pages (accounts/login.html, register.html).
+   The form/field styles here can be reused by any future form page.
+   ========================================================= */
+
+/* ---------- Auth pages ---------- */
+.page-auth main {
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(47, 85, 255, .18), transparent 70%);
+}
+.auth {
+    min-height: calc(100vh - 150px);
+    display: grid;
+    place-items: center;
+    padding: 64px 16px;
+}
+.auth__card {
+    width: 100%;
+    max-width: 420px;
+    padding: 36px 32px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .9);
+}
+.auth__title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 30px;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+}
+.auth__sub { margin: 8px 0 28px; }
+.auth__switch { margin-top: 24px; text-align: center; font-size: 14px; }
+.auth__switch a { color: #8ea2ff; font-weight: 600; text-decoration: none; }
+.auth__switch a:hover { text-decoration: underline; }
+
+.form { display: grid; gap: 18px; }
+.form .btn { margin-top: 6px; }
+.form__alert {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(248, 113, 113, .1);
+    border: 1px solid rgba(248, 113, 113, .4);
+    color: #fecaca;
+    font-size: 14px;
+}
+.field { display: grid; gap: 7px; }
+.field label { font-size: 14px; font-weight: 600; }
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: 15px var(--font-body);
+    transition: border-color .15s, box-shadow .15s;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47, 85, 255, .25);
+}
+.field--error input { border-color: var(--danger); }
+.field__error { color: var(--danger); font-size: 13px; }
+.field__help { color: var(--muted); font-size: 12.5px; }
+.field__help ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+    .auth__card { padding: 28px 20px; }
+}
+
+/* =========================================================
+   Motion (auth pages)
+   ========================================================= */
+
+/* Named so the card morphs smoothly between login and register
+   (it resizes in place instead of the whole page fading). */
+.auth__card { view-transition-name: auth-card; }
+
+::view-transition-group(auth-card) {
+    animation-duration: .55s;
+    animation-timing-function: var(--ease-out);
+}
+
+/* Login <-> register: the card resizes in place while its old
+   contents fade out first, then the new contents fade in. */
+@keyframes card-content-out { to { opacity: 0; filter: blur(4px); } }
+@keyframes card-content-in  { from { opacity: 0; filter: blur(4px); } }
+::view-transition-old(auth-card) {
+    animation: card-content-out .18s var(--ease-in-out) both;
+}
+::view-transition-new(auth-card) {
+    animation: card-content-in .35s var(--ease-out) .12s both;
+}
+
+/* Arriving from a page without a card (e.g. the landing page):
+   wait for the old page to gather, then the card rises in. */
+@keyframes card-rise {
+    from { opacity: 0; transform: translateY(24px) scale(.97); filter: blur(8px); }
+}
+::view-transition-new(auth-card):only-child {
+    animation: card-rise .6s var(--ease-out) .28s both;
+}
+
+/* Errors give a small shake so they're noticed */
+@keyframes shake {
+    10%, 90% { translate: -1px 0; }
+    20%, 80% { translate: 2px 0; }
+    30%, 50%, 70% { translate: -4px 0; }
+    40%, 60% { translate: 4px 0; }
+}
+.form__alert,
+.field--error input { animation: shake .45s var(--ease-in-out) both; }

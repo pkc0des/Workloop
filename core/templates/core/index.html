@@ -1,0 +1,188 @@
+{% extends "core/layout.html" %}
+{% load static %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/landing.css' %}">{% endblock %}
+
+{% block title %}Workloop · Your freelance work, in one loop{% endblock %}
+
+{% block body %}
+
+{# ---------- Hero ---------- #}
+{# Scene is taller than the screen: the hero sticks while the cards gather, then the next section arrives. #}
+<div class="hero-scene">
+<section class="hero">
+
+    {# Floating preview cards (decorative) #}
+    <div class="float float--a" aria-hidden="true">
+        <div class="mini-label">Project</div>
+        <div class="mini-title">Brand refresh · Acme Co.</div>
+        <div class="progress"><span style="width: 72%"></span></div>
+        <div class="mini-meta"><span>72% done</span><span>Due Dec 12</span></div>
+    </div>
+
+    <div class="float float--b" aria-hidden="true">
+        <div class="msg">
+            <span class="avatar avatar--violet">JL</span>
+            <div>
+                <div class="mini-title">Jordan · Client</div>
+                <p class="msg__text">Love the new mockups! Can we try the darker header?</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="float float--c" aria-hidden="true">
+        <div class="mini-label">Invoice #024</div>
+        <div class="big-number">$1,200</div>
+        <span class="tag tag--green">Paid</span>
+    </div>
+
+    <div class="float float--d" aria-hidden="true">
+        <div class="mini-label">This week</div>
+        <ul class="checklist">
+            <li class="done">Wireframes</li>
+            <li class="done">Copy draft</li>
+            <li>Final review</li>
+        </ul>
+    </div>
+
+    <div class="float float--e" aria-hidden="true">
+        <div class="file">
+            <span class="file__icon">PDF</span>
+            <div>
+                <div class="mini-title">logo-final-v3.pdf</div>
+                <div class="mini-meta"><span>Shared with Northwind</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="float float--f" aria-hidden="true">
+        <div class="mini-label">Deadlines</div>
+        <div class="big-number">3</div>
+        <div class="mini-meta"><span>due this week</span></div>
+    </div>
+
+    <div class="hero__content">
+        <a class="pill" href="{% url 'register' %}">
+            <span class="pill__dot"></span>
+            Built for freelancers · Early access
+            <span aria-hidden="true">&rarr;</span>
+        </a>
+
+        <h1 class="hero__title">
+            <span class="hero__line">All your client</span>
+            <span class="hero__line">work in one loop</span>
+        </h1>
+
+        <p class="hero__sub">Manage every project and talk to every client from a single workspace built for freelancers.</p>
+
+        {% if user.is_authenticated %}
+            <a class="btn btn--primary btn--lg" href="{% url 'dashboard' %}">Go to dashboard <span aria-hidden="true">&rarr;</span></a>
+        {% else %}
+            <a class="btn btn--primary btn--lg" href="{% url 'register' %}">Start for free <span aria-hidden="true">&rarr;</span></a>
+        {% endif %}
+    </div>
+</section>
+</div>
+
+{# ---------- Examples ---------- #}
+<section class="section" id="features">
+    <div class="section__head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2 class="section__title">One place for the whole job</h2>
+        <p class="muted">Stop juggling email threads, spreadsheets and chat apps. Workloop keeps each project and its conversation side by side.</p>
+    </div>
+
+    <div class="feature-grid">
+        <article class="feature reveal">
+            <div class="feature__demo">
+                <div class="row-item"><span class="dot dot--blue"></span>Website redesign<span class="tag">In progress</span></div>
+                <div class="row-item"><span class="dot dot--amber"></span>Podcast artwork<span class="tag tag--amber">Review</span></div>
+                <div class="row-item"><span class="dot dot--green"></span>Q4 newsletter<span class="tag tag--green">Done</span></div>
+            </div>
+            <h3>Every project at a glance</h3>
+            <p class="muted">See status, deadlines and next steps for all your work on one dashboard.</p>
+        </article>
+
+        <article class="feature reveal">
+            <div class="feature__demo">
+                <div class="bubble bubble--them">Any update on the homepage?</div>
+                <div class="bubble bubble--me">Uploaded v2 to the project, take a look!</div>
+                <div class="bubble bubble--them">Perfect, approved ✓</div>
+            </div>
+            <h3>Talk to clients in context</h3>
+            <p class="muted">Messages live next to the project they're about, so feedback never gets lost.</p>
+        </article>
+
+        <article class="feature reveal">
+            <div class="feature__demo">
+                <div class="portal">
+                    <span class="avatar avatar--violet">NW</span>
+                    <div>
+                        <div class="mini-title">Northwind's portal</div>
+                        <div class="mini-meta"><span>2 projects · 1 file to review</span></div>
+                    </div>
+                </div>
+                <div class="progress"><span style="width: 45%"></span></div>
+            </div>
+            <h3>Clients get their own login</h3>
+            <p class="muted">Invite clients to a simple portal where they follow progress and reply to you.</p>
+        </article>
+    </div>
+</section>
+
+{# ---------- Pricing ---------- #}
+<section class="section" id="pricing">
+    <div class="section__head reveal">
+        <span class="eyebrow">Pricing</span>
+        <h2 class="section__title">Start free, grow when you're ready</h2>
+    </div>
+
+    <div class="pricing-grid">
+        <article class="plan reveal">
+            <h3 class="plan__name">Free</h3>
+            <div class="plan__price">$0<span>/month</span></div>
+            <p class="muted">Try Workloop with a few clients.</p>
+            <ul class="plan__list">
+                <li>Up to 3 projects</li>
+                <li>Client messaging</li>
+                <li>Basic dashboard</li>
+            </ul>
+            <a class="btn btn--ghost btn--block" href="{% url 'register' %}">Get started</a>
+        </article>
+
+        <article class="plan plan--featured reveal">
+            <span class="plan__badge">Most popular</span>
+            <h3 class="plan__name">Pro</h3>
+            <div class="plan__price">$7.99<span>/month</span></div>
+            <p class="muted">For freelancers with a steady roster.</p>
+            <ul class="plan__list">
+                <li>Up to 15 projects</li>
+                <li>Everything in Free</li>
+                <li>Client portals</li>
+                <li>File sharing</li>
+            </ul>
+            <a class="btn btn--primary btn--block" href="{% url 'register' %}">Choose Pro</a>
+        </article>
+
+        <article class="plan reveal">
+            <h3 class="plan__name">Unlimited</h3>
+            <div class="plan__price">$24.99<span>/month</span></div>
+            <p class="muted">No limits for busy studios.</p>
+            <ul class="plan__list">
+                <li>Unlimited projects</li>
+                <li>Everything in Pro</li>
+                <li>Priority support</li>
+                <li>Custom branding</li>
+            </ul>
+            <a class="btn btn--ghost btn--block" href="{% url 'register' %}">Go Unlimited</a>
+        </article>
+    </div>
+</section>
+
+{# ---------- Closing CTA ---------- #}
+<section class="cta reveal">
+    <h2 class="cta__title">Close the loop on client chaos</h2>
+    <a class="btn btn--primary btn--lg" href="{% url 'register' %}">Create your free account <span aria-hidden="true">&rarr;</span></a>
+</section>
+
+{% endblock %}

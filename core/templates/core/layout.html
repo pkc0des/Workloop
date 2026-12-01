@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Workloop{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/motion.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+    <header class="nav">
+        <div class="nav__inner">
+            <a class="brand" href="{% url 'index' %}">
+                <span class="brand__mark" aria-hidden="true"></span>
+                Workloop
+            </a>
+
+            <nav class="nav__links" aria-label="Main">
+                <a href="{% url 'index' %}#features">Features</a>
+                <a href="{% url 'index' %}#pricing">Pricing</a>
+            </nav>
+
+            <div class="nav__actions">
+                {% if user.is_authenticated %}
+                    <a class="nav__link" href="{% url 'dashboard' %}">Dashboard</a>
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button class="btn btn--light" type="submit">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="nav__link" href="{% url 'login' %}">Sign in</a>
+                    <a class="btn btn--light" href="{% url 'register' %}">Get started <span aria-hidden="true">&rarr;</span></a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="flash-stack">
+            {% for message in messages %}
+                <div class="flash flash--{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main>
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer__inner">
+            <span class="brand brand--small"><span class="brand__mark" aria-hidden="true"></span>Workloop</span>
+            <span class="muted">Projects and clients, in one loop.</span>
+        </div>
+    </footer>
+
+</body>
+</html>

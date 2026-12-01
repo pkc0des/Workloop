@@ -1,0 +1,519 @@
+/* =========================================================
+   Workloop: landing.css
+   Landing page only (core/index.html).
+   Relies on tokens and buttons from base.css.
+   ========================================================= */
+
+/* ---------- Hero ---------- */
+.hero {
+    position: relative;
+    min-height: 720px;
+    display: grid;
+    place-items: center;
+    padding: 80px 24px 100px;
+    overflow: hidden;
+}
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 -30% 0;
+    height: 60%;
+    background: radial-gradient(ellipse at center, rgba(47, 85, 255, .18), transparent 65%);
+    pointer-events: none;
+}
+.hero__content {
+    position: relative;
+    z-index: 2;
+    max-width: 1000px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px 7px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(20, 20, 22, .8);
+    color: var(--text);
+    font-size: 14px;
+    text-decoration: none;
+    margin-bottom: 28px;
+}
+.pill:hover { border-color: #3a3a42; }
+.pill__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+}
+.hero__title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(40px, 6.6vw, 86px);
+    line-height: .95;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+.hero__sub {
+    max-width: 520px;
+    margin: 26px 0 34px;
+    color: var(--muted);
+    font-size: 18px;
+}
+
+/* Floating preview cards */
+.float {
+    position: absolute;
+    z-index: 1;
+    width: 230px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, #19191d, #121214);
+    border: 1px solid var(--border);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8);
+    font-size: 13px;
+}
+.float--a { top: 70px;  left: 5%;  rotate: -4deg; }
+.float--b { top: 50px;  right: 6%; width: 260px; rotate: 3deg; }
+.float--c { top: 330px; left: 2%;  width: 170px; rotate: 3deg; }
+.float--d { bottom: 60px; left: 12%; width: 200px; rotate: -2deg; }
+.float--e { bottom: 90px; right: 4%; width: 250px; rotate: -3deg; }
+.float--f { top: 320px; right: 2%; width: 150px; rotate: 4deg; }
+
+.mini-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.mini-title { font-weight: 600; font-size: 14px; }
+.mini-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+}
+.big-number {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1;
+    margin: 4px 0 8px;
+}
+.progress {
+    height: 6px;
+    border-radius: 999px;
+    background: #26262b;
+    margin-top: 12px;
+    overflow: hidden;
+}
+.progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+}
+.msg, .file, .portal { display: flex; gap: 12px; align-items: flex-start; }
+.msg__text { color: var(--muted); margin-top: 4px; font-size: 13px; }
+.file__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 44px;
+    border-radius: 8px;
+    background: rgba(248, 113, 113, .15);
+    color: var(--danger);
+    font-size: 11px;
+    font-weight: 700;
+}
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.checklist li { display: flex; align-items: center; gap: 8px; }
+.checklist li::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1.5px solid #3a3a42;
+}
+.checklist li.done { color: var(--muted); text-decoration: line-through; }
+.checklist li.done::before { background: var(--accent); border-color: var(--accent); }
+
+/* ---------- Sections ---------- */
+.section {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 100px 24px;
+}
+.section__head {
+    max-width: 620px;
+    margin: 0 auto 56px;
+    text-align: center;
+    display: grid;
+    gap: 14px;
+}
+.eyebrow {
+    color: #8ea2ff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.section__title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(32px, 4.5vw, 52px);
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+/* Feature cards */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+.feature {
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+.feature h3 { font-size: 19px; margin: 22px 0 8px; }
+.feature__demo {
+    min-height: 170px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    font-size: 13px;
+}
+.row-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+}
+.row-item .tag { margin-left: auto; }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot--blue { background: var(--accent); }
+.dot--amber { background: var(--amber); }
+.dot--green { background: var(--green); }
+.bubble {
+    max-width: 80%;
+    padding: 9px 12px;
+    border-radius: 14px;
+}
+.bubble--them { background: var(--surface-2); border-bottom-left-radius: 4px; }
+.bubble--me { background: var(--accent); align-self: flex-end; border-bottom-right-radius: 4px; }
+
+/* Pricing */
+.pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+.plan {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 30px 26px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+.plan--featured {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(47, 85, 255, .12), var(--surface) 45%);
+    box-shadow: 0 30px 70px -30px var(--accent-glow);
+}
+.plan__badge {
+    position: absolute;
+    top: -12px;
+    left: 26px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+.plan__name { font-size: 18px; font-weight: 600; }
+.plan__price {
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+}
+.plan__price span {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0;
+}
+.plan__list {
+    list-style: none;
+    margin: 8px 0 20px;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--border);
+    display: grid;
+    gap: 10px;
+    flex: 1;
+}
+.plan__list li { display: flex; gap: 10px; }
+.plan__list li::before { content: "✓"; color: #8ea2ff; font-weight: 700; }
+
+/* Closing CTA */
+.cta {
+    margin: 0 24px 100px;
+    padding: 80px 24px;
+    border-radius: 28px;
+    text-align: center;
+    background: radial-gradient(ellipse at top, rgba(47, 85, 255, .25), transparent 70%), var(--surface);
+    border: 1px solid var(--border);
+    display: grid;
+    justify-items: center;
+    gap: 30px;
+}
+.cta__title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(30px, 4.5vw, 54px);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+    .float--c,
+    .float--f { display: none; }
+    .float--a { left: 2%; }
+    .float--b { right: 2%; }
+}
+
+@media (max-width: 900px) {
+    .float { display: none; }
+    .hero { min-height: auto; padding: 90px 16px 110px; }
+    .feature-grid,
+    .pricing-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+    .plan--featured { order: -1; }
+}
+
+@media (max-width: 640px) {
+    .section { padding: 70px 16px; }
+    .cta { margin: 0 16px 70px; padding: 56px 16px; }
+}
+
+/* =========================================================
+   Motion (landing page)
+   Easing tokens and the .reveal helper live in motion.css.
+   ========================================================= */
+
+/* ---------- Hero entrance: staggered blur-rise ---------- */
+@keyframes rise {
+    from { opacity: 0; translate: 0 26px; filter: blur(10px); }
+    to   { opacity: 1; translate: 0 0;    filter: blur(0); }
+}
+
+.hero__line { display: block; }
+
+.pill,
+.hero__line,
+.hero__sub,
+.hero__content > .btn {
+    animation: rise .9s var(--ease-out) both;
+}
+.pill                       { animation-delay: .05s; }
+.hero__line:nth-child(1)    { animation-delay: .15s; }
+.hero__line:nth-child(2)    { animation-delay: .28s; }
+.hero__sub                  { animation-delay: .42s; }
+
+/* CTA rises, then breathes a soft glow */
+@keyframes glow {
+    0%, 100% { box-shadow: 0 10px 30px -8px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.18); }
+    50%      { box-shadow: 0 14px 48px -4px rgba(47, 85, 255, .7), inset 0 1px 0 rgba(255,255,255,.18); }
+}
+.hero__content > .btn {
+    animation:
+        rise .9s var(--ease-out) .55s both,
+        glow 3.2s ease-in-out 1.5s infinite;
+}
+
+/* Pill dot pings like a live indicator */
+@keyframes ping {
+    0%   { box-shadow: 0 0 0 0 rgba(47, 85, 255, .7), 0 0 10px var(--accent); }
+    70%  { box-shadow: 0 0 0 7px rgba(47, 85, 255, 0), 0 0 10px var(--accent); }
+    100% { box-shadow: 0 0 0 0 rgba(47, 85, 255, 0), 0 0 10px var(--accent); }
+}
+.pill__dot { animation: ping 2.2s ease-out 1s infinite; }
+
+/* Background glow slowly breathes */
+@keyframes breathe {
+    0%, 100% { opacity: .75; scale: 1; }
+    50%      { opacity: 1;   scale: 1.06; }
+}
+.hero::before { animation: breathe 7s ease-in-out infinite; }
+
+/* ---------- Floating cards ----------
+   Independent layers, each on its own CSS property so they stack:
+   - card-in: fades/scales in once on load (opacity, scale, filter)
+   - drift:   bobs up and down forever (translate)
+   - gather:  as you scroll, flies to the centre and dissolves (transform)
+   The tilt uses the separate `rotate` property.
+   --gx/--gy = distance from each card to the centre of the hero. */
+@keyframes card-in {
+    from { opacity: 0; scale: .86; filter: blur(12px); }
+    to   { opacity: 1; scale: 1;   filter: blur(0); }
+}
+@keyframes drift {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 var(--dy, -12px); }
+}
+
+.float {
+    --in: .3s;    /* entrance delay */
+    --dur: 7s;    /* drift cycle length */
+    animation:
+        card-in 1.2s var(--ease-out) var(--in) both,
+        drift var(--dur) ease-in-out calc(var(--in) + 1.2s) infinite;
+}
+.float--a { --in: .35s; --dur: 7s;   --dy: -12px; --gx: 36vw;  --gy: 230px;  }
+.float--b { --in: .45s; --dur: 8.5s; --dy: 10px;  --gx: -34vw; --gy: 260px;  }
+.float--c { --in: .6s;  --dur: 6.5s; --dy: -9px;  --gx: 41vw;  --gy: -25px;  }
+.float--d { --in: .75s; --dur: 9s;   --dy: 11px;  --gx: 30vw;  --gy: -240px; }
+.float--e { --in: .65s; --dur: 7.5s; --dy: -10px; --gx: -36vw; --gy: -245px; }
+.float--f { --in: .55s; --dur: 8s;   --dy: 8px;   --gx: -42vw; --gy: -15px;  }
+
+/* ---------- Scroll scene: everything comes together ----------
+   The hero sticks under the nav for 80vh of scrolling:
+     0 – 50vh   cards converge on the centre and dissolve
+     20 – 55vh  headline, text and button pull back and fade
+     from ~40vh the next section slides up over the fading hero.
+   Only for browsers with scroll-driven animations; others get
+   the normal hero with no sticky pause. */
+@keyframes gather {
+    70%  { opacity: 1; }
+    100% {
+        transform: translate(calc(var(--gx) * .85), calc(var(--gy) * .85)) scale(.4);
+        rotate: 0deg;
+        opacity: 0;
+        filter: blur(6px);
+    }
+}
+@keyframes hero-gather {
+    to { opacity: 0; scale: .86; translate: 0 -30px; filter: blur(8px); }
+}
+
+/* Skipped entirely for reduced-motion users: no sticky pause, no overlap. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+        .hero-scene {
+            height: calc(180vh - 69px);   /* 69px = nav height */
+            margin-bottom: -40vh;         /* next section slides up over the fading hero */
+        }
+        .hero-scene + .section {
+            position: relative;
+            z-index: 3;
+        }
+        .hero {
+            position: sticky;
+            top: 69px;
+            height: calc(100svh - 69px);
+            min-height: 560px;
+        }
+
+        .float {
+            animation:
+                card-in 1.2s var(--ease-out) var(--in) both,
+                drift var(--dur) ease-in-out calc(var(--in) + 1.2s) infinite,
+                gather var(--ease-in-out) both;
+            animation-timeline: auto, auto, scroll(root);
+            animation-range: normal, normal, 0 50vh;
+        }
+
+        .hero__content {
+            animation: hero-gather var(--ease-in-out) both;
+            animation-timeline: scroll(root);
+            animation-range: 20vh 55vh;
+        }
+    }
+}
+
+/* Progress bars fill in from the left */
+@keyframes fill { from { scale: 0 1; } }
+.progress span {
+    transform-origin: left;
+    animation: fill 1.4s var(--ease-out) 1.1s both;
+}
+
+/* ---------- Section details ---------- */
+
+/* Stagger cards in a row so they arrive one after another */
+@supports (animation-timeline: view()) {
+    .feature-grid > :nth-child(2),
+    .pricing-grid > :nth-child(2) { animation-range: entry 8% cover 34%; }
+    .feature-grid > :nth-child(3),
+    .pricing-grid > :nth-child(3) { animation-range: entry 16% cover 40%; }
+
+    /* Demo contents pop in once their card is on screen */
+    @keyframes pop {
+        from { opacity: 0; translate: 0 10px; scale: .96; }
+        to   { opacity: 1; translate: 0 0;    scale: 1; }
+    }
+    .row-item,
+    .bubble {
+        animation: pop var(--ease-out) both;
+        animation-timeline: view();
+        animation-range: entry 30% cover 30%;
+    }
+    .row-item:nth-child(2),
+    .bubble:nth-child(2) { animation-range: entry 45% cover 36%; }
+    .row-item:nth-child(3),
+    .bubble:nth-child(3) { animation-range: entry 60% cover 42%; }
+}
+
+/* Sections gather (shrink + fade) as they scroll off the top,
+   so each one "closes" before the next takes over. */
+@supports (animation-timeline: view()) {
+    @keyframes section-gather {
+        to { opacity: 0; scale: .94; filter: blur(6px); }
+    }
+    .section {
+        animation: section-gather var(--ease-in-out) both;
+        animation-timeline: view();
+        animation-range: exit 35% exit 100%;
+    }
+}
+
+/* Cards lift on hover */
+.feature,
+.plan {
+    transition: transform .4s var(--ease-out), border-color .25s, box-shadow .4s var(--ease-out);
+}
+.feature:hover,
+.plan:hover {
+    transform: translateY(-6px);
+    border-color: #34343c;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9);
+}
+.plan--featured:hover {
+    border-color: var(--accent);
+    box-shadow: 0 40px 80px -30px var(--accent-glow);
+}
