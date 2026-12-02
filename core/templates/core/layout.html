@@ -21,10 +21,13 @@
                 Workloop
             </a>
 
+            {# App pages override this block to hide the marketing links #}
+            {% block nav_links %}
             <nav class="nav__links" aria-label="Main">
                 <a href="{% url 'index' %}#features">Features</a>
                 <a href="{% url 'index' %}#pricing">Pricing</a>
             </nav>
+            {% endblock %}
 
             <div class="nav__actions">
                 {% if user.is_authenticated %}

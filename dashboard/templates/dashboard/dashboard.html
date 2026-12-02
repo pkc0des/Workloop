@@ -1,0 +1,191 @@
+{% extends "core/layout.html" %}
+{% load static %}
+
+{% block title %}Dashboard · Workloop{% endblock %}
+{% block body_class %}page-app{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">{% endblock %}
+
+{# Inside the app the marketing links make no sense, so the top nav shows nothing here #}
+{% block nav_links %}{% endblock %}
+
+{% block body %}
+<div class="app">
+
+    {# ---------- Sidebar ---------- #}
+    {# Links marked href="#" are waiting on routes that don't exist yet (see the hand-over list) #}
+    <aside class="sidebar" aria-label="App">
+        <nav class="sidebar__nav">
+            <span class="sidebar__label">Workspace</span>
+
+            <a class="sidebar__link is-active" href="{% url 'dashboard' %}" aria-current="page">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                Overview
+            </a>
+            <a class="sidebar__link" href="#">{# route: projects #}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                Projects
+            </a>
+            <a class="sidebar__link" href="#">{# route: clients #}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>
+                Clients
+            </a>
+            <a class="sidebar__link" href="#">{# route: messages #}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>
+                Messages
+                {% if unread_count %}<span class="sidebar__badge">{{ unread_count }}</span>{% endif %}
+            </a>
+            <a class="sidebar__link" href="#">{# route: invoices #}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+                Invoices
+            </a>
+
+            <span class="sidebar__label">Account</span>
+            <a class="sidebar__link" href="#">{# route: settings #}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                Settings
+            </a>
+        </nav>
+
+        <div class="sidebar__user">
+            <span class="sidebar__avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            </span>
+            <div>
+                <div class="sidebar__name">{{ user.get_full_name|default:user.username }}</div>
+                <div class="sidebar__role">{{ user.get_role_display }}</div>
+            </div>
+        </div>
+    </aside>
+
+    {# ---------- Main ---------- #}
+    <div class="app__main">
+
+        <header class="dash-head">
+            <div>
+                <span class="eyebrow">Overview</span>
+                <h1 class="dash-title">Welcome back, {{ user.first_name|default:user.username }}</h1>
+                <p class="muted">Here's where your freelance work stands today.</p>
+            </div>
+            <div class="dash-actions">
+                <a class="btn btn--ghost" href="#">View projects</a>{# route: projects #}
+                <a class="btn btn--primary" href="#">{# route: create_project #}
+                    <span aria-hidden="true" class="plus">+</span> Create project
+                </a>
+            </div>
+        </header>
+
+        {# ---------- Stat tiles ---------- #}
+        <section class="stats" aria-label="Summary">
+            <article class="stat">
+                <div class="stat__top">
+                    <span class="stat__icon stat__icon--blue">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    </span>
+                    <span class="stat__label">Active projects</span>
+                </div>
+                <div class="stat__value">{{ project_count }}</div>
+                <p class="stat__foot">In progress right now</p>
+            </article>
+
+            <article class="stat">
+                <div class="stat__top">
+                    <span class="stat__icon stat__icon--violet">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>
+                    </span>
+                    <span class="stat__label">Clients</span>
+                </div>
+                <div class="stat__value">{{ client_count }}</div>
+                <p class="stat__foot">People you work with</p>
+            </article>
+
+            <article class="stat{% if unread_count %} stat--alert{% endif %}">
+                <div class="stat__top">
+                    <span class="stat__icon stat__icon--amber">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>
+                    </span>
+                    <span class="stat__label">Unread messages</span>
+                </div>
+                <div class="stat__value">{{ unread_count }}</div>
+                <p class="stat__foot">{% if unread_count %}Clients are waiting on you{% else %}You're all caught up{% endif %}</p>
+            </article>
+
+            <article class="stat stat--featured">
+                <div class="stat__top">
+                    <span class="stat__icon stat__icon--green">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </span>
+                    <span class="stat__label">Revenue this year</span>
+                </div>
+                <div class="stat__value"><span class="stat__currency">$</span>{{ ytd_revenue|floatformat:"0g" }}</div>
+                <p class="stat__foot">Paid invoices since Jan 1</p>
+            </article>
+        </section>
+
+        {# ---------- Panels ---------- #}
+        <div class="dash-grid">
+
+            <section class="panel">
+                <header class="panel__head">
+                    <h2>Recent projects</h2>
+                    <a class="panel__link" href="#">View all <span aria-hidden="true">&rarr;</span></a>{# route: projects #}
+                </header>
+
+                <div class="panel__body">
+                    {% for project in recent_projects %}
+                        <a class="row" href="#">{# route: project detail #}
+                            <span class="status-dot status-dot--{{ project.status }}" aria-hidden="true"></span>
+                            <div class="row__main">
+                                <div class="row__title">{{ project.name }}</div>
+                                <div class="row__meta">{{ project.client_name }}</div>
+                            </div>
+                            <span class="status status--{{ project.status }}">{{ project.status|capfirst }}</span>
+                            <span class="row__date">{% if project.due_date %}Due {{ project.due_date|date:"M j" }}{% endif %}</span>
+                        </a>
+                    {% empty %}
+                        <div class="empty">
+                            <span class="empty__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg>
+                            </span>
+                            <h3>No projects yet</h3>
+                            <p class="muted">Create your first project to start tracking work and deadlines.</p>
+                            <a class="btn btn--primary" href="#">Create project</a>{# route: create_project #}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="panel">
+                <header class="panel__head">
+                    <h2>Messages</h2>
+                    <a class="panel__link" href="#">Inbox <span aria-hidden="true">&rarr;</span></a>{# route: messages #}
+                </header>
+
+                <div class="panel__body">
+                    {% for message in recent_messages %}
+                        <a class="msg-row{% if message.is_unread %} is-unread{% endif %}" href="#">{# route: conversation #}
+                            <span class="msg-row__dot" aria-hidden="true"></span>
+                            <div class="row__main">
+                                <div class="row__title">
+                                    {{ message.sender_name }}
+                                    <span class="row__meta">· {{ message.project_name }}</span>
+                                </div>
+                                <p class="msg-row__text">{{ message.body|truncatechars:90 }}</p>
+                            </div>
+                            <span class="row__date">{{ message.sent_at|date:"M j" }}</span>
+                        </a>
+                    {% empty %}
+                        <div class="empty">
+                            <span class="empty__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>
+                            </span>
+                            <h3>No messages yet</h3>
+                            <p class="muted">When clients reply to you, their messages show up here.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

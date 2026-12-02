@@ -1,0 +1,408 @@
+/* =========================================================
+   Workloop: dashboard.css
+   The logged-in app shell (sidebar + main) and the overview
+   page (dashboard/dashboard.html). Relies on tokens, buttons
+   and .eyebrow-style pieces from base.css; easing from motion.css.
+   ========================================================= */
+
+/* App pages: no marketing footer clutter, a calmer background glow */
+.page-app main {
+    background: radial-gradient(ellipse 50% 40% at 70% 0%, rgba(47, 85, 255, .10), transparent 70%);
+}
+
+/* ---------- Shell ---------- */
+.app {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+}
+.app__main { display: grid; gap: 28px; min-width: 0; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    position: sticky;
+    top: 101px;                     /* nav (69px) + breathing room */
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: calc(100vh - 140px);
+}
+.sidebar__nav { display: grid; gap: 2px; }
+.sidebar__label {
+    margin: 14px 12px 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.sidebar__label:first-child { margin-top: 0; }
+.sidebar__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .2s, color .2s;
+}
+.sidebar__link svg,
+.stat__icon svg,
+.empty__icon svg,
+.sidebar__avatar svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+}
+.sidebar__link:hover { background: var(--surface); color: var(--text); }
+.sidebar__link.is-active {
+    background: var(--surface-2);
+    color: var(--text);
+}
+/* Blue rail on the active item */
+.sidebar__link.is-active::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+}
+.sidebar__badge {
+    margin-left: auto;
+    min-width: 22px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+.sidebar__user {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+.sidebar__avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(47, 85, 255, .16);
+    color: #8ea2ff;
+}
+.sidebar__name { font-size: 14px; font-weight: 600; }
+.sidebar__role { font-size: 12px; color: var(--muted); }
+
+/* ---------- Header ---------- */
+.dash-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+.dash-head .eyebrow {
+    color: #8ea2ff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.dash-title {
+    margin: 8px 0 6px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(30px, 3.6vw, 44px);
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+.dash-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.plus { font-size: 18px; line-height: 0; }
+
+/* ---------- Stat tiles ---------- */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+.stat {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: transform .35s var(--ease-out), border-color .25s;
+}
+.stat:hover { transform: translateY(-3px); border-color: #34343c; }
+.stat__top { display: flex; align-items: center; gap: 10px; }
+.stat__label { color: var(--muted); font-size: 14px; font-weight: 500; }
+.stat__icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+}
+.stat__icon--blue   { background: rgba(47, 85, 255, .16);   color: #8ea2ff; }
+.stat__icon--violet { background: rgba(167, 139, 250, .16); color: var(--violet); }
+.stat__icon--amber  { background: rgba(251, 191, 36, .14);  color: var(--amber); }
+.stat__icon--green  { background: rgba(52, 211, 153, .14);  color: var(--green); }
+.stat__value {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(32px, 2.9vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.stat__currency { font-size: .55em; color: var(--muted); margin-right: 2px; vertical-align: .55em; }
+.stat__foot { color: var(--muted); font-size: 13px; }
+
+/* Unread > 0: amber edge so it catches the eye */
+.stat--alert { border-color: rgba(251, 191, 36, .35); }
+.stat--alert .stat__foot { color: var(--amber); }
+
+/* Revenue: the hero tile, same treatment as the featured pricing plan */
+.stat--featured {
+    border-color: rgba(47, 85, 255, .55);
+    background: linear-gradient(160deg, rgba(47, 85, 255, .22), var(--surface) 60%);
+    box-shadow: 0 30px 60px -35px var(--accent-glow);
+}
+.stat--featured .stat__currency { color: #8ea2ff; }
+
+/* ---------- Panels ---------- */
+.dash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+.panel {
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+.panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+}
+.panel__head h2 { font-size: 16px; font-weight: 600; }
+.panel__link {
+    color: #8ea2ff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.panel__link:hover { text-decoration: underline; }
+.panel__body { padding: 8px; }
+
+/* List rows (projects + messages share these) */
+.row,
+.msg-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: background .2s;
+}
+.row:hover,
+.msg-row:hover { background: var(--surface-2); }
+.row__main { flex: 1; min-width: 0; }
+.row__title {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.row__meta { color: var(--muted); font-size: 13px; font-weight: 400; }
+.row__date {
+    flex: none;
+    min-width: 64px;
+    text-align: right;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Project status: value from the view picks the colour */
+.status-dot {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--muted);
+}
+.status-dot--active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.status-dot--review { background: var(--amber); }
+.status-dot--done   { background: var(--green); }
+.status {
+    flex: none;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface-2);
+    color: var(--muted);
+}
+.status--active { background: rgba(47, 85, 255, .16);  color: #8ea2ff; }
+.status--review { background: rgba(251, 191, 36, .14); color: var(--amber); }
+.status--done   { background: rgba(52, 211, 153, .14); color: var(--green); }
+
+/* Messages */
+.msg-row { align-items: flex-start; }
+.msg-row__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: transparent;
+}
+.msg-row.is-unread .msg-row__dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.msg-row__text {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+}
+.msg-row.is-unread .msg-row__text { color: var(--text); }
+.msg-row .row__date { padding-top: 2px; }
+
+/* Empty states */
+.empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 40px 24px 36px;
+    text-align: center;
+}
+.empty h3 { font-size: 16px; }
+.empty p { max-width: 300px; font-size: 14px; }
+.empty .btn { margin-top: 8px; }
+.empty__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 4px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px dashed #3a3a42;
+    color: var(--muted);
+}
+.empty__icon svg { width: 22px; height: 22px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dash-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 980px) {
+    /* minmax(0, 1fr) stops the scrolling tab strip from widening the page */
+    .app { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 20px; }
+    .dash-grid { grid-template-columns: 1fr; }
+
+    /* Sidebar becomes a horizontal tab strip */
+    .sidebar { position: static; min-height: 0; min-width: 0; }
+    .sidebar__nav {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin: 0 -24px;
+        padding: 0 24px;
+    }
+    .sidebar__nav::-webkit-scrollbar { display: none; }
+    .sidebar__label,
+    .sidebar__user { display: none; }
+    .sidebar__link { flex: none; padding: 9px 14px; border: 1px solid var(--border); }
+    .sidebar__link.is-active { border-color: #3a3a42; }
+    .sidebar__link.is-active::before { display: none; }
+}
+
+@media (max-width: 640px) {
+    .app { padding: 16px 16px 60px; }
+    .sidebar__nav { margin: 0 -16px; padding: 0 16px; }
+    .dash-actions { width: 100%; }
+    .dash-actions .btn { flex: 1; }
+    .stat { padding: 16px; }
+    .stat__value { font-size: 36px; }
+    .row .status { display: none; }
+}
+
+/* =========================================================
+   Motion (dashboard)
+   ========================================================= */
+@keyframes dash-rise {
+    from { opacity: 0; translate: 0 18px; filter: blur(6px); }
+    to   { opacity: 1; translate: 0 0;    filter: blur(0); }
+}
+
+.dash-head,
+.stat,
+.panel {
+    animation: dash-rise .7s var(--ease-out) both;
+}
+.stat:nth-child(1) { animation-delay: .08s; }
+.stat:nth-child(2) { animation-delay: .14s; }
+.stat:nth-child(3) { animation-delay: .20s; }
+.stat:nth-child(4) { animation-delay: .26s; }
+.panel:nth-child(1) { animation-delay: .34s; }
+.panel:nth-child(2) { animation-delay: .42s; }
+
+/* The revenue tile gets a slow light sweep, like the primary buttons */
+@keyframes sweep {
+    0%, 70% { translate: -120% 0; }
+    100%    { translate: 120% 0; }
+}
+.stat--featured::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .06) 50%, transparent 65%);
+    animation: sweep 6s var(--ease-in-out) 1.5s infinite;
+    pointer-events: none;
+}
+
+/* Unread badge pulses gently */
+@keyframes badge-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(47, 85, 255, .6); }
+    50%      { box-shadow: 0 0 0 5px rgba(47, 85, 255, 0); }
+}
+.sidebar__badge { animation: badge-pulse 2.4s ease-out infinite; }

@@ -405,7 +405,8 @@
    The hero sticks under the nav for 80vh of scrolling:
      0 – 50vh   cards converge on the centre and dissolve
      20 – 55vh  headline, text and button pull back and fade
-     from ~40vh the next section slides up over the fading hero.
+     55 – 95vh  "How it works" appears zoomed in at the top and zooms out
+                in place, then the page scrolls normally.
    Only for browsers with scroll-driven animations; others get
    the normal hero with no sticky pause. */
 @keyframes gather {
@@ -420,23 +421,64 @@
 @keyframes hero-gather {
     to { opacity: 0; scale: .86; translate: 0 -30px; filter: blur(8px); }
 }
+/* Whole hero (incl. its background glow) fades once its content is gone,
+   so nothing shows through behind the next section. */
+@keyframes hero-out {
+    to { opacity: 0; visibility: hidden; }
+}
+/* Next section: hidden (and unclickable) while the hero plays, then appears
+   zoomed in at 55vh and settles to normal size by 95vh.
+   Percentages are of the 0 – 95vh range: 58% ≈ 55vh. */
+@keyframes zoom-out {
+    0%, 57% { visibility: hidden; opacity: 0; scale: 1.35; filter: blur(14px); }
+    58%     { visibility: visible; opacity: 0; scale: 1.35; filter: blur(14px); }
+    75%     { opacity: 1; }
+    100%    { visibility: visible; opacity: 1; scale: 1; filter: blur(0); }
+}
 
 /* Skipped entirely for reduced-motion users: no sticky pause, no overlap. */
 @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: scroll()) {
         .hero-scene {
-            height: calc(180vh - 69px);   /* 69px = nav height */
-            margin-bottom: -40vh;         /* next section slides up over the fading hero */
+            height: calc(180vh - 69px);        /* 69px = nav height */
+            /* Pull the next scene up so "How it works" reaches the top of the
+               screen exactly when the hero has finished gathering (55vh). */
+            margin-bottom: calc(-125vh + 69px);
         }
-        .hero-scene + .section {
+
+        /* "How it works": pins under the nav for 40vh and zooms out in place */
+        .zoom-scene {
             position: relative;
             z-index: 3;
+            overflow-x: clip;                  /* the zoomed-in state never causes sideways scroll */
+            pointer-events: none;              /* it overlaps the hero: let clicks through to the hero button */
+        }
+        .zoom-scene > * { pointer-events: auto; }  /* the section itself is clickable once visible */
+        /* Real spacer (not padding: sticky can't travel into padding).
+           Its height is how long the section stays pinned while zooming out. */
+        .zoom-scene::after {
+            content: "";
+            display: block;
+            height: 40vh;
+        }
+        .zoom-scene > .section {
+            position: sticky;
+            top: 69px;
+            transform-origin: 50% 15%;
+            animation:
+                zoom-out var(--ease-out) both,
+                section-gather var(--ease-in-out) both;
+            animation-timeline: scroll(root), view();
+            animation-range: 0 95vh, exit 35% exit 100%;
         }
         .hero {
             position: sticky;
             top: 69px;
             height: calc(100svh - 69px);
             min-height: 560px;
+            animation: hero-out linear both;
+            animation-timeline: scroll(root);
+            animation-range: 40vh 60vh;
         }
 
         .float {
