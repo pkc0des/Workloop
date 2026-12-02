@@ -162,16 +162,16 @@
 
                 <div class="panel__body">
                     {% for message in recent_messages %}
-                        <a class="msg-row{% if message.is_unread %} is-unread{% endif %}" href="#">{# route: conversation #}
+                        <a class="msg-row{% if not message.is_read %} is-unread{% endif %}" href="#">{# route: conversation #}
                             <span class="msg-row__dot" aria-hidden="true"></span>
                             <div class="row__main">
                                 <div class="row__title">
-                                    {{ message.sender_name }}
-                                    <span class="row__meta">· {{ message.project_name }}</span>
+                                    {% if message.sender %}{{ message.sender.username }}{% else %}Deleted user{% endif %}
+                                    <span class="row__meta">· {{ message.project.name }}</span>
                                 </div>
-                                <p class="msg-row__text">{{ message.body|truncatechars:90 }}</p>
+                                <p class="msg-row__text">{{ message.content|truncatechars:90 }}</p>
                             </div>
-                            <span class="row__date">{{ message.sent_at|date:"M j" }}</span>
+                            <span class="row__date">{{ message.created_at|date:"M j" }}</span>
                         </a>
                     {% empty %}
                         <div class="empty">

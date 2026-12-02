@@ -32,5 +32,17 @@ class Project(models.Model):
         return f"{self.name} owned by {self.owner}"
 
 
+class Message(models.Model):
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="sent_messages")
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="messages")
+    content = models.TextField()
+    is_read = models.BooleanField(blank=True, default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.sender} sent a message in {self.project}"
 
 
