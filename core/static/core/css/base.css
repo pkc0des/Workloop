@@ -189,6 +189,15 @@ p { margin: 0; }
 }
 .avatar--violet { background: var(--violet); }
 
+/* Project colours: the value of Project.color picks the class
+   (project--slate, project--teal, …). Each class only sets two
+   variables; pages decide where to use them. */
+.project--slate  { --project-bg: #1b1b1f; --project-accent: #9b9ba3; }
+.project--violet { --project-bg: #241a3a; --project-accent: #a78bfa; }
+.project--teal   { --project-bg: #12302e; --project-accent: #2dd4bf; }
+.project--rose   { --project-bg: #3a1a26; --project-accent: #fb7185; }
+.project--coral  { --project-bg: #3a2216; --project-accent: #fb923c; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
     .nav__inner { padding: 14px 16px; gap: 16px; }

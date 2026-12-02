@@ -283,6 +283,11 @@
 .status--review { background: rgba(251, 191, 36, .14); color: var(--amber); }
 .status--done   { background: rgba(52, 211, 153, .14); color: var(--green); }
 
+/* Project colour (from base.css .project--*): thin accent bar on the
+   left edge, and the row takes the project's tint on hover. */
+.row[class*="project--"] { box-shadow: inset 3px 0 0 var(--project-accent); }
+.row[class*="project--"]:hover { background: var(--project-bg); }
+
 /* Messages */
 .msg-row { align-items: flex-start; }
 .msg-row__dot {

@@ -132,7 +132,7 @@
 
                 <div class="panel__body">
                     {% for project in recent_projects %}
-                        <a class="row" href="#">{# route: project detail #}
+                        <a class="row project--{{ project.color }}" href="#">{# route: project detail #}
                             <span class="status-dot status-dot--{{ project.status }}" aria-hidden="true"></span>
                             <div class="row__main">
                                 <div class="row__title">{{ project.name }}</div>
