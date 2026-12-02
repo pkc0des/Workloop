@@ -9,6 +9,14 @@ class Project(models.Model):
         REVIEW = "review", "Review"
         DONE = "done", "Done"
 
+    class Color(models.TextChoices):
+        SLATE = "slate", "Slate"
+        VIOLET = "violet", "Violet"
+        TEAL = "teal", "Teal"
+        ROSE = "rose", "Rose"
+        CORAL = "coral", "Coral"
+        
+
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="projects")
     name = models.CharField(max_length=64)
     status = models.CharField(
@@ -23,6 +31,11 @@ class Project(models.Model):
     )
     client_name = models.CharField(max_length=64)
     created_at = models.DateTimeField(auto_now_add=True)
+    color = models.CharField(
+        max_length=20,
+        choices=Color.choices,
+        default=Color.SLATE
+    )
 
     class Meta:
         ordering = ["-created_at"]
