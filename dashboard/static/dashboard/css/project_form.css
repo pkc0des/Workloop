@@ -1,0 +1,156 @@
+/* =========================================================
+   Workloop: project_form.css
+   The create project page (dashboard/create_project.html).
+   Builds on dashboard.css (shell, .panel, .dash-head) and
+   core/css/forms.css (.form, .field).
+   ========================================================= */
+
+.back-link {
+    display: inline-flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: none;
+}
+.back-link:hover { color: var(--text); }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Card ---------- */
+.project-form {
+    max-width: 760px;
+    gap: 0;
+}
+.project-form > .form__alert { margin: 24px 28px 0; }
+.project-form__section {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+}
+.project-form__heading {
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 600;
+}
+.project-form__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+}
+.field--wide { grid-column: 1 / -1; }
+.project-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.project-form legend { padding: 0; margin-bottom: 7px; }
+
+.project-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px 28px;
+}
+.project-form__actions .btn { margin-top: 0; }
+
+/* ---------- Money input ---------- */
+.money { position: relative; }
+.money__sign {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--muted);
+    pointer-events: none;
+}
+.money input { padding-left: 28px; }
+
+/* ---------- Status pills ---------- */
+.segmented {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+}
+.segmented__item { position: relative; }
+.segmented__item input,
+.swatch input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+}
+.segmented__item span {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 7px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: background .15s, color .15s;
+}
+.segmented__item:hover span { color: var(--text); }
+.segmented__item input:focus-visible + span { box-shadow: 0 0 0 2px var(--accent); }
+/* Checked pill takes the same colours as the dashboard status badges */
+.segmented__item--active input:checked + span { background: rgba(47, 85, 255, .16);  color: #8ea2ff; }
+.segmented__item--review input:checked + span { background: rgba(251, 191, 36, .14); color: var(--amber); }
+.segmented__item--done   input:checked + span { background: rgba(52, 211, 153, .14); color: var(--green); }
+
+/* ---------- Colour swatches ---------- */
+.swatches {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+}
+.swatch {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 14px 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    transition: border-color .15s, background .15s;
+}
+.swatch:hover { border-color: #34343c; }
+.swatch__chip {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--project-accent);
+    box-shadow: 0 0 0 4px var(--project-bg);
+}
+.swatch__name { font-size: 13px; color: var(--muted); }
+.swatch:has(input:checked) {
+    border-color: var(--project-accent);
+    background: var(--project-bg);
+}
+.swatch:has(input:checked) .swatch__name { color: var(--text); }
+.swatch:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--accent); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+    .project-form__section,
+    .project-form__actions { padding: 20px 18px; }
+    .project-form > .form__alert { margin: 20px 18px 0; }
+    .project-form__grid { grid-template-columns: minmax(0, 1fr); }
+    .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .project-form__actions .btn { flex: 1; }
+}
+
+/* =========================================================
+   Motion (create project)
+   ========================================================= */
+.project-form { animation: dash-rise .7s var(--ease-out) .1s both; }
+.swatch__chip { transition: scale .2s var(--ease-out); }
+.swatch:hover .swatch__chip,
+.swatch:has(input:checked) .swatch__chip { scale: 1.1; }

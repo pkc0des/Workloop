@@ -1,0 +1,61 @@
+/* =========================================================
+   Workloop: forms.css
+   Shared form pieces: .form, .field, error alert.
+   Any page with a form loads this through {% block extra_css %}
+   (auth pages, create project, …).
+   ========================================================= */
+
+.form { display: grid; gap: 18px; }
+.form .btn { margin-top: 6px; }
+.form__alert {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(248, 113, 113, .1);
+    border: 1px solid rgba(248, 113, 113, .4);
+    color: #fecaca;
+    font-size: 14px;
+}
+.field { display: grid; gap: 7px; align-content: start; }
+.field label,
+.field legend { font-size: 14px; font-weight: 600; }
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: 15px var(--font-body);
+    color-scheme: dark;            /* dark native date picker / select menus */
+    transition: border-color .15s, box-shadow .15s;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47, 85, 255, .25);
+}
+.field--error input,
+.field--error select { border-color: var(--danger); }
+.field__error { color: var(--danger); font-size: 13px; }
+.field__help { color: var(--muted); font-size: 12.5px; }
+.field__help ul { margin: 4px 0 0; padding-left: 18px; }
+.field__optional { color: var(--muted); font-weight: 400; }
+
+/* =========================================================
+   Motion (forms)
+   ========================================================= */
+
+/* Errors give a small shake so they're noticed */
+@keyframes shake {
+    10%, 90% { translate: -1px 0; }
+    20%, 80% { translate: 2px 0; }
+    30%, 50%, 70% { translate: -4px 0; }
+    40%, 60% { translate: 4px 0; }
+}
+.form__alert,
+.field--error input,
+.field--error select { animation: shake .45s var(--ease-in-out) both; }

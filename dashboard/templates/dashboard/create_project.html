@@ -1,0 +1,122 @@
+{% extends "core/layout.html" %}
+{% load static %}
+
+{% block title %}New project · Workloop{% endblock %}
+{% block body_class %}page-app{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'core/css/forms.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/project_form.css' %}">{% endblock %}
+
+{% block nav_links %}{% endblock %}
+
+{% block body %}
+<div class="app">
+
+    {% include "dashboard/_sidebar.html" with active="projects" %}
+
+    <div class="app__main">
+
+        <header class="dash-head">
+            <div>
+                <a class="back-link" href="{% url 'dashboard' %}"><span aria-hidden="true">&larr;</span> Overview</a>
+                <h1 class="dash-title">New project</h1>
+                <p class="muted">Add the basics now. You can change any of it later.</p>
+            </div>
+        </header>
+
+        <form class="panel form project-form" method="post" action="{% url 'create_project' %}" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form__alert">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+            {% endif %}
+
+            {# ---------- Details ---------- #}
+            <section class="project-form__section">
+                <h2 class="project-form__heading">Details</h2>
+                <div class="project-form__grid">
+
+                    <div class="field field--wide{% if form.name.errors %} field--error{% endif %}">
+                        <label for="{{ form.name.id_for_label }}">Project name</label>
+                        {{ form.name }}
+                        {% for error in form.name.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="field{% if form.client_name.errors %} field--error{% endif %}">
+                        <label for="{{ form.client_name.id_for_label }}">Client</label>
+                        {{ form.client_name }}
+                        {% for error in form.client_name.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="field{% if form.charge.errors %} field--error{% endif %}">
+                        <label for="{{ form.charge.id_for_label }}">Charge</label>
+                        <div class="money">
+                            <span class="money__sign" aria-hidden="true">$</span>
+                            {{ form.charge }}
+                        </div>
+                        {% for error in form.charge.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+                        <p class="field__help">Total for the whole project.</p>
+                    </div>
+
+                </div>
+            </section>
+
+            {# ---------- Status + schedule ---------- #}
+            <section class="project-form__section">
+                <h2 class="project-form__heading">Status</h2>
+                <div class="project-form__grid">
+
+                    {# Status: the form's <select> drawn as a row of pill radios (same name/values) #}
+                    <fieldset class="field{% if form.status.errors %} field--error{% endif %}">
+                        <legend>Stage</legend>
+                        <div class="segmented">
+                            {% for option in form.status %}
+                                <label class="segmented__item segmented__item--{{ option.data.value }}">
+                                    <input type="radio" name="{{ form.status.html_name }}" value="{{ option.data.value }}"{% if option.data.selected %} checked{% endif %}>
+                                    <span>{{ option.data.label }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        {% for error in form.status.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+                    </fieldset>
+
+                    <div class="field{% if form.due_date.errors %} field--error{% endif %}">
+                        <label for="{{ form.due_date.id_for_label }}">Due date <span class="field__optional">(optional)</span></label>
+                        {{ form.due_date }}
+                        {% for error in form.due_date.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+                    </div>
+
+                </div>
+            </section>
+
+            {# ---------- Colour ---------- #}
+            <section class="project-form__section">
+                <h2 class="project-form__heading">Colour</h2>
+                {# Colour: the form's <select> drawn as swatches; colours come from .project--<key> in base.css #}
+                <fieldset class="field{% if form.color.errors %} field--error{% endif %}">
+                    <legend class="sr-only">Project colour</legend>
+                    <div class="swatches">
+                        {% for option in form.color %}
+                            <label class="swatch project--{{ option.data.value }}">
+                                <input type="radio" name="{{ form.color.html_name }}" value="{{ option.data.value }}"{% if option.data.selected %} checked{% endif %}>
+                                <span class="swatch__chip" aria-hidden="true"></span>
+                                <span class="swatch__name">{{ option.data.label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {% for error in form.color.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+                    <p class="field__help">Used to mark this project across your dashboard.</p>
+                </fieldset>
+            </section>
+
+            <footer class="project-form__actions">
+                <a class="btn btn--ghost" href="{% url 'dashboard' %}">Cancel</a>
+                <button class="btn btn--primary" type="submit">Create project</button>
+            </footer>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
