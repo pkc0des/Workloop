@@ -55,3 +55,6 @@ Thumbs.db
 
 # --- Claude Code (personal, machine-specific settings) ---
 .claude/settings.local.json
+
+# Claude.md (README.md will be used)
+/CLAUDE.md

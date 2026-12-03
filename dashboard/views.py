@@ -1,12 +1,24 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 
+from .models import Project
 from .forms import ProjectForm, MessageForm
+from .utils import get_num_active_projects, get_num_unique_clients, get_yearly_revenue
 
 # Create your views here.
 @login_required
 def dashboard(request):
-    return render(request, "dashboard/dashboard.html")
+    user = request.user
+
+    num_active_projects = get_num_active_projects(user)
+    num_clients = get_num_unique_clients(user)
+    yearly_revenue = get_yearly_revenue(user)
+
+    return render(request, "dashboard/dashboard.html", {
+        "project_count": num_active_projects,
+        "client_count": num_clients,
+        "ytd_revenue": yearly_revenue
+    })
 
 @login_required
 def create_project(request):
@@ -16,7 +28,7 @@ def create_project(request):
             project = form.save(commit=False)
             project.owner = request.user
             project.save()
-            redirect("dashboard")
+            return redirect("view_projects")
         else:
             return render(request, "dashboard/create_project.html", {
                 "form": form
@@ -24,5 +36,13 @@ def create_project(request):
 
     return render(request, "dashboard/create_project.html", {
         "form": ProjectForm()
+    })
+
+@login_required
+def view_projects(request):
+    projects = Project.objects.filter(owner=request.user)
+
+    return render(request, "dashboard/view_projects.html", {
+        "projects": projects
     })
 

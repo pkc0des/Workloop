@@ -1,0 +1,67 @@
+{% extends "core/layout.html" %}
+{% load static %}
+
+{% block title %}Projects · Workloop{% endblock %}
+{% block body_class %}page-app{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/projects.css' %}">{% endblock %}
+
+{% block nav_links %}{% endblock %}
+
+{% block body %}
+<div class="app">
+
+    {% include "dashboard/_sidebar.html" with active="projects" %}
+
+    <div class="app__main">
+
+        <header class="dash-head">
+            <div>
+                <span class="eyebrow">Workspace</span>
+                <h1 class="dash-title">Projects</h1>
+                <p class="muted">Everything you're working on, in one place.</p>
+            </div>
+            <div class="dash-actions">
+                <a class="btn btn--primary" href="{% url 'create_project' %}">
+                    <span aria-hidden="true" class="plus">+</span> Create project
+                </a>
+            </div>
+        </header>
+
+        {% if projects %}
+            <section class="project-grid" aria-label="Your projects">
+                {% for project in projects %}
+                    <a class="project-card project--{{ project.color }}" href="#">{# route: project detail #}
+                        <div class="project-card__top">
+                            <span class="status status--{{ project.status }}">{{ project.get_status_display }}</span>
+                            <span class="project-card__chip" aria-hidden="true"></span>
+                        </div>
+
+                        <h2 class="project-card__name">{{ project.name }}</h2>
+                        <p class="project-card__client">{{ project.client_name }}</p>
+
+                        <div class="project-card__foot">
+                            <span class="project-card__charge">${{ project.charge|floatformat:"-2g" }}</span>
+                            <span class="project-card__due">
+                                {% if project.due_date %}Due {{ project.due_date|date:"M j, Y" }}{% else %}No due date{% endif %}
+                            </span>
+                        </div>
+                    </a>
+                {% endfor %}
+            </section>
+        {% else %}
+            <section class="panel">
+                <div class="empty">
+                    <span class="empty__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg>
+                    </span>
+                    <h3>No projects yet</h3>
+                    <p class="muted">Create your first project to start tracking work and deadlines.</p>
+                    <a class="btn btn--primary" href="{% url 'create_project' %}">Create project</a>
+                </div>
+            </section>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

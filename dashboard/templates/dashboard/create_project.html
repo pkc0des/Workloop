@@ -18,7 +18,7 @@
 
         <header class="dash-head">
             <div>
-                <a class="back-link" href="{% url 'dashboard' %}"><span aria-hidden="true">&larr;</span> Overview</a>
+                <a class="back-link" href="{% url 'view_projects' %}"><span aria-hidden="true">&larr;</span> Projects</a>
                 <h1 class="dash-title">New project</h1>
                 <p class="muted">Add the basics now. You can change any of it later.</p>
             </div>
@@ -112,7 +112,7 @@
             </section>
 
             <footer class="project-form__actions">
-                <a class="btn btn--ghost" href="{% url 'dashboard' %}">Cancel</a>
+                <a class="btn btn--ghost" href="{% url 'view_projects' %}">Cancel</a>
                 <button class="btn btn--primary" type="submit">Create project</button>
             </footer>
         </form>

@@ -23,7 +23,7 @@
                 <p class="muted">Here's where your freelance work stands today.</p>
             </div>
             <div class="dash-actions">
-                <a class="btn btn--ghost" href="#">View projects</a>{# route: projects #}
+                <a class="btn btn--ghost" href="{% url 'view_projects' %}">View projects</a>
                 <a class="btn btn--primary" href="{% url 'create_project' %}">
                     <span aria-hidden="true" class="plus">+</span> Create project
                 </a>
@@ -83,7 +83,7 @@
             <section class="panel">
                 <header class="panel__head">
                     <h2>Recent projects</h2>
-                    <a class="panel__link" href="#">View all <span aria-hidden="true">&rarr;</span></a>{# route: projects #}
+                    <a class="panel__link" href="{% url 'view_projects' %}">View all <span aria-hidden="true">&rarr;</span></a>
                 </header>
 
                 <div class="panel__body">
