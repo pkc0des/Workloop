@@ -1,5 +1,7 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
+from django.http import HttpResponseRedirect
+from django.urls import reverse
 
 from .models import Project
 from .forms import ProjectForm, MessageForm
@@ -46,3 +48,10 @@ def view_projects(request):
         "projects": projects
     })
 
+@login_required
+def view_project(request, project_id):
+    project = get_object_or_404(Project, pk=project_id, owner=request.user)
+
+    return render(request, "dashboard/view_project.html", {
+        "project": project
+    })

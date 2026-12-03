@@ -1,0 +1,83 @@
+{% extends "core/layout.html" %}
+{% load static %}
+
+{% block title %}{{ project.name }} · Workloop{% endblock %}
+{% block body_class %}page-app{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/project_detail.css' %}">{% endblock %}
+
+{% block nav_links %}{% endblock %}
+
+{% block body %}
+<div class="app">
+
+    {% include "dashboard/_sidebar.html" with active="projects" %}
+
+    <div class="app__main">
+
+        <a class="back-link" href="{% url 'view_projects' %}"><span aria-hidden="true">&larr;</span> All projects</a>
+
+        {# ---------- Hero: name, client, status in the project's colour ---------- #}
+        <header class="project-hero project--{{ project.color }}">
+            <div class="project-hero__top">
+                <span class="status status--{{ project.status }}">{{ project.get_status_display }}</span>
+                <span class="project-hero__chip" aria-hidden="true"></span>
+            </div>
+            <h1 class="project-hero__name">{{ project.name }}</h1>
+            <p class="project-hero__client">for <strong>{{ project.client_name }}</strong></p>
+        </header>
+
+        {# ---------- Key facts ---------- #}
+        <section class="facts" aria-label="Project details">
+            <div class="fact">
+                <span class="fact__label">Charge</span>
+                <span class="fact__value">${{ project.charge|floatformat:"-2g" }}</span>
+            </div>
+            <div class="fact">
+                <span class="fact__label">Due</span>
+                <span class="fact__value">{% if project.due_date %}{{ project.due_date|date:"M j, Y" }}{% else %}<span class="muted">No due date</span>{% endif %}</span>
+            </div>
+            <div class="fact">
+                <span class="fact__label">Started</span>
+                <span class="fact__value">{{ project.created_at|date:"M j, Y" }}</span>
+            </div>
+            <div class="fact">
+                <span class="fact__label">Status</span>
+                <span class="fact__value fact__value--status">
+                    <span class="status-dot status-dot--{{ project.status }}" aria-hidden="true"></span>{{ project.get_status_display }}
+                </span>
+            </div>
+        </section>
+
+        {# ---------- Messages on this project ---------- #}
+        {# project_messages comes from the view (not project.messages.all, which would be a query in the template) #}
+        <section class="panel">
+            <header class="panel__head">
+                <h2>Messages</h2>
+            </header>
+
+            <div class="panel__body">
+                {% for message in project_messages %}
+                    <article class="msg-row{% if not message.is_read %} is-unread{% endif %}">
+                        <span class="msg-row__dot" aria-hidden="true"></span>
+                        <div class="row__main">
+                            <div class="row__title">{% if message.sender %}{{ message.sender.username }}{% else %}Deleted user{% endif %}</div>
+                            <p class="msg-row__text">{{ message.content|linebreaksbr }}</p>
+                        </div>
+                        <span class="row__date">{{ message.created_at|date:"M j" }}</span>
+                    </article>
+                {% empty %}
+                    <div class="empty">
+                        <span class="empty__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>
+                        </span>
+                        <h3>No messages yet</h3>
+                        <p class="muted">Conversation with {{ project.client_name }} about this project will show up here.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+    </div>
+</div>
+{% endblock %}

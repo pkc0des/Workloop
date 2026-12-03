@@ -31,7 +31,7 @@
         {% if projects %}
             <section class="project-grid" aria-label="Your projects">
                 {% for project in projects %}
-                    <a class="project-card project--{{ project.color }}" href="#">{# route: project detail #}
+                    <a class="project-card project--{{ project.color }}" href="{% url 'view_project' project.id %}">
                         <div class="project-card__top">
                             <span class="status status--{{ project.status }}">{{ project.get_status_display }}</span>
                             <span class="project-card__chip" aria-hidden="true"></span>

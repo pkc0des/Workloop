@@ -1,0 +1,122 @@
+/* =========================================================
+   Workloop: project_detail.css
+   A single project (dashboard/view_project.html).
+   Builds on dashboard.css (shell, .panel, .msg-row, .status,
+   .empty) and the .project--<colour> variables in base.css.
+   ========================================================= */
+
+/* ---------- Back link ---------- */
+.back-link {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color .2s;
+}
+.back-link:hover { color: var(--text); }
+
+/* ---------- Hero ---------- */
+.project-hero {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    padding: 28px 28px 30px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background:
+        linear-gradient(160deg, var(--project-bg), transparent 70%),
+        var(--surface);
+    overflow: hidden;
+}
+/* Project colour along the top edge, same as the list cards */
+.project-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--project-accent);
+}
+.project-hero__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.project-hero__chip {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--project-accent);
+    box-shadow: 0 0 0 5px var(--project-bg);
+}
+.project-hero__name {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(30px, 3.6vw, 44px);
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+.project-hero__client { color: var(--muted); font-size: 16px; }
+.project-hero__client strong { color: var(--text); font-weight: 600; }
+
+/* ---------- Facts ---------- */
+.facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+.fact {
+    display: grid;
+    gap: 8px;
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+.fact__label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.fact__value {
+    font-size: 19px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.fact__value .muted { font-weight: 500; }
+.fact__value--status { display: flex; align-items: center; gap: 10px; }
+
+/* Messages here show the full text, not a one-line preview */
+.panel .msg-row:hover { background: transparent; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .project-hero { padding: 22px 20px 24px; }
+    .fact { padding: 14px 16px; }
+    .fact__value { font-size: 17px; }
+}
+
+/* =========================================================
+   Motion (project detail)
+   ========================================================= */
+.back-link,
+.project-hero,
+.fact {
+    animation: dash-rise .7s var(--ease-out) both;
+}
+.project-hero { animation-delay: .05s; }
+.fact:nth-child(1) { animation-delay: .12s; }
+.fact:nth-child(2) { animation-delay: .17s; }
+.fact:nth-child(3) { animation-delay: .22s; }
+.fact:nth-child(4) { animation-delay: .27s; }
+.panel { animation-delay: .34s; }
