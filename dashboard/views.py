@@ -53,8 +53,12 @@ def view_projects(request):
 def view_project(request, project_id):
     project = get_object_or_404(Project, pk=project_id, owner=request.user)
 
+    # Must be called project_messages so it doesn't conflict with Django's built in 'messages'
+    project_messages = project.messages.all() #type: ignore
+
     return render(request, "dashboard/view_project.html", {
-        "project": project
+        "project": project,
+        "project_messages": project_messages
     })
 
 @login_required

@@ -228,12 +228,80 @@
 /* While JS has it disabled (request in flight) */
 .composer__send:disabled { opacity: .6; cursor: progress; transform: none; }
 
-/* Message text: keep line breaks from JS-added messages (the template uses
-   linebreaksbr instead) and wrap long unbroken words/URLs */
-#message-list .msg-row__text {
-    white-space: pre-line;
-    overflow-wrap: anywhere;
+/* ---------- Message list: each message is its own bubble ----------
+   Same .msg-row markup as the dashboard (and as createMessageDiv builds),
+   restyled only inside #message-list. The avatar is drawn with ::before /
+   ::after, so neither the template nor the JS needs extra elements. */
+#message-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
 }
+
+#message-list .msg-row {
+    position: relative;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    border-top-left-radius: 4px;          /* speech-bubble corner by the avatar */
+    transition: border-color .2s, background .2s;
+}
+#message-list .msg-row:hover {
+    background: var(--surface-2);
+    border-color: #34343b;
+}
+
+/* Avatar circle, tinted with the project colour */
+#message-list .msg-row::before {
+    content: "";
+    flex: none;
+    order: -1;                            /* first in the row, before the dot */
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--project-bg, var(--surface));
+    box-shadow: inset 0 0 0 1px var(--project-accent, var(--border));
+}
+/* Person icon on top of the circle (same icon as the sidebar avatar) */
+#message-list .msg-row::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 24px;
+    width: 18px;
+    height: 18px;
+    background: var(--project-accent, var(--muted));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Unread dot becomes a badge on the avatar's corner */
+#message-list .msg-row__dot {
+    position: absolute;
+    top: 12px;
+    left: 42px;
+    z-index: 1;
+    width: 10px;
+    height: 10px;
+    margin: 0;
+    border: 2px solid transparent;
+}
+#message-list .msg-row.is-unread .msg-row__dot { border-color: var(--surface-2); }
+
+/* Sender + body: the message text reads as content, not a muted preview */
+#message-list .row__title { font-size: 14px; }
+#message-list .msg-row__text {
+    margin-top: 4px;
+    color: var(--text);
+    font-size: 14.5px;
+    line-height: 1.55;
+    white-space: pre-line;                /* keep line breaks in JS-added messages (template uses linebreaksbr) */
+    overflow-wrap: anywhere;              /* wrap long URLs */
+}
+#message-list .row__date { font-size: 12px; }
 
 .sr-only {
     position: absolute;
@@ -258,6 +326,10 @@
     .composer { padding: 14px; }
     .composer__send span { display: none; }   /* icon-only on small screens */
     .composer__send { padding: 11px 13px; }
+    #message-list { padding: 12px; }
+    #message-list .msg-row { padding: 12px 14px; }
+    #message-list .msg-row::after { top: 20px; left: 22px; }
+    #message-list .msg-row__dot { top: 10px; left: 40px; }
 }
 
 /* =========================================================
@@ -279,17 +351,16 @@
 .composer__send svg { transition: translate .3s var(--ease-out); }
 .composer:not(:has(.composer__input:placeholder-shown)) .composer__send:hover svg { translate: 2px -2px; }
 
-/* A message JS just added slides in with a brief tint */
+/* A message JS just added slides in, its bubble outline glowing briefly in the project colour */
 .msg-row.is-new {
-    animation: msg-arrive .5s var(--ease-out) both, msg-flash 1.6s ease-out both;
+    animation: msg-arrive .5s var(--ease-out) both, msg-flash 1.8s ease-out;
 }
 @keyframes msg-arrive {
     from { opacity: 0; translate: 0 -10px; filter: blur(4px); }
     to   { opacity: 1; translate: 0 0;     filter: blur(0); }
 }
 @keyframes msg-flash {
-    from { background: var(--surface-2); }
-    to   { background: transparent; }
+    from { border-color: var(--project-accent, var(--accent)); }
 }
 
 /* Status pill pops in when JS fills it */
