@@ -1,6 +1,7 @@
+import json
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
 
 from .models import Project
@@ -55,3 +56,26 @@ def view_project(request, project_id):
     return render(request, "dashboard/view_project.html", {
         "project": project
     })
+
+@login_required
+def send_message(request):
+
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required!"}, status=400)
+
+    data = json.loads(request.body)
+    project_id = data.get('project_id')
+    
+    project = get_object_or_404(Project, pk=project_id, owner=request.user)
+    form = MessageForm(request.POST)
+
+    if form.is_valid():
+        message = form.save(commit=False)
+        message.sender = request.user
+        message.save()
+
+        return JsonResponse({"message": "Successfully sent message!"}, status=200)
+    else:
+        return JsonResponse({"error": "Invalid message!"}, status=400)
+
+    

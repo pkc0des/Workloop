@@ -4,7 +4,7 @@
 {% block title %}{{ project.name }} · Workloop{% endblock %}
 {% block body_class %}page-app{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
-<link rel="stylesheet" href="{% static 'dashboard/css/project_detail.css' %}">{% endblock %}
+<link rel="stylesheet" href="{% static 'dashboard/css/project_detail.css' %}?v=2">{% endblock %}
 
 {% block nav_links %}{% endblock %}
 
@@ -56,7 +56,33 @@
                 <h2>Messages</h2>
             </header>
 
-            <div class="panel__body">
+            {# ---------- Composer (JS posts this to send_message) ---------- #}
+            <form id="send-message-form" class="composer project--{{ project.color }}" method="post"
+                  action="{% url 'send_message' %}" data-project-id="{{ project.id }}">
+                {% csrf_token %}
+                <div class="composer__box">
+                    <label for="message-content" class="sr-only">Message to {{ project.client_name }}</label>
+                    <textarea id="message-content" class="composer__input" name="content" rows="2" required
+                              placeholder="Write a message to {{ project.client_name }}…"></textarea>
+
+                    <div class="composer__bar">
+                        <div class="composer__meta">
+                            {# Empty until JS writes into it; the hint shows while it's empty #}
+                            <p id="send-message-status" class="composer__status" role="status" aria-live="polite"></p>
+                            <span class="composer__hint">
+                                <span class="composer__to-dot" aria-hidden="true"></span>
+                                To <strong>{{ project.client_name }}</strong>
+                            </span>
+                        </div>
+                        <button id="send-message-btn" type="submit" class="composer__send" aria-label="Send message">
+                            <span>Send</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-6-8-2z"/><path d="m12 14 8-10"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="message-list" class="panel__body">
                 {% for message in project_messages %}
                     <article class="msg-row{% if not message.is_read %} is-unread{% endif %}">
                         <span class="msg-row__dot" aria-hidden="true"></span>
@@ -67,7 +93,7 @@
                         <span class="row__date">{{ message.created_at|date:"M j" }}</span>
                     </article>
                 {% empty %}
-                    <div class="empty">
+                    <div id="messages-empty" class="empty">
                         <span class="empty__icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>
                         </span>
