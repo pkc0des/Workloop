@@ -67,7 +67,7 @@ def send_message(request):
     project_id = data.get('project_id')
     
     project = get_object_or_404(Project, pk=project_id, owner=request.user)
-    form = MessageForm(request.POST)
+    form = MessageForm(data)
 
     if form.is_valid():
         message = form.save(commit=False)

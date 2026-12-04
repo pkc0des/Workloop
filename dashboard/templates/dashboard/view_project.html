@@ -5,6 +5,7 @@
 {% block body_class %}page-app{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
 <link rel="stylesheet" href="{% static 'dashboard/css/project_detail.css' %}?v=2">{% endblock %}
+{% block extra_js %}<script src="{% static 'dashboard/js/projectFeatures.js' %}" defer></script>{% endblock %}
 
 {% block nav_links %}{% endblock %}
 
@@ -56,9 +57,8 @@
                 <h2>Messages</h2>
             </header>
 
-            {# ---------- Composer (JS posts this to send_message) ---------- #}
-            <form id="send-message-form" class="composer project--{{ project.color }}" method="post"
-                  action="{% url 'send_message' %}" data-project-id="{{ project.id }}">
+            {# ---------- Composer (no action: JS handles submit and fetches send_message) ---------- #}
+            <form id="send-message-form" class="composer project--{{ project.color }}" data-project-id="{{ project.id }}">
                 {% csrf_token %}
                 <div class="composer__box">
                     <label for="message-content" class="sr-only">Message to {{ project.client_name }}</label>
