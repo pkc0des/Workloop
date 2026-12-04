@@ -58,7 +58,7 @@
             </header>
 
             {# ---------- Composer (no action: JS handles submit and fetches send_message) ---------- #}
-            <form id="send-message-form" class="composer project--{{ project.color }}" data-project-id="{{ project.id }}">
+            <form id="send-message-form" class="composer project--{{ project.color }}" data-project-id="{{ project.id }}" data-send-url="{% url 'send_message' %}">
                 {% csrf_token %}
                 <div class="composer__box">
                     <label for="message-content" class="sr-only">Message to {{ project.client_name }}</label>

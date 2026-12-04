@@ -72,9 +72,10 @@ def send_message(request):
     if form.is_valid():
         message = form.save(commit=False)
         message.sender = request.user
+        message.project = project
         message.save()
 
-        return JsonResponse({"message": "Successfully sent message!"}, status=200)
+        return JsonResponse({"message": "Successfully sent message!", "sender": request.user.username}, status=200)
     else:
         return JsonResponse({"error": "Invalid message!"}, status=400)
 
