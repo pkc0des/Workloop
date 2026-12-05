@@ -8,17 +8,24 @@ const messagesEmpty = document.querySelector("#messages-empty");
 
 // IDs & Tokens & Misc
 const projectId = sendMessageForm.dataset.projectId;
-const csrfToken = sendMessageForm.querySelector("[name=csrfmiddlewaretoken").value;
+const csrfToken = sendMessageForm.querySelector("[name=csrfmiddlewaretoken]").value;
 const sendUrl = sendMessageForm.dataset.sendUrl;
 
 sendMessageForm.onsubmit = async (event) => {
     event.preventDefault();
-}
 
-sendMessageButton.onclick = async () => {
+    const content = messageContent.value.trim();
+
+    if (!content) {
+        sendMessageStatus.textContent = "Write a message first.";
+        return;
+    }
+
+    // Lock the form while the request is happening
+    sendMessageButton.disabled = true;
+    sendMessageStatus.textContent = "Sending...";
+
     // Retrieve message content & project_id
-    const content = messageContent.value;
-
     const payload = {
         "project_id": Number(projectId),
         "content": content
@@ -26,25 +33,32 @@ sendMessageButton.onclick = async () => {
 
     // Send POST request
 
-    const response = await fetch(sendUrl, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": csrfToken
-        },
-        body: JSON.stringify(payload)
-    })
+    try {
+        const response = await fetch(sendUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
+            },
+            body: JSON.stringify(payload)
+        });
 
-    if (!response.ok) {
-        throw new Error("Could not send message.")
+        const data = await response.json();
+
+        if (!response.ok) {
+            sendMessageStatus.textContent = data.error || "Could not send message.";
+            return;
+        }
+
+        createMessageDiv(data.sender, content)
+        resetMessage();
+        sendMessageStatus.textContent = ""
+    } catch (error) {
+        sendMessageStatus.textContent = "Could not send message. Check your connection and try again."
+    } finally {
+        sendMessageButton.disabled = false
     }
-
-    const data = await response.json()
-    console.log(data)
-    createMessageDiv(data.sender, content)
-
-    // Reset Message Form
-    resetMessage();
+    
 }
 
 function resetMessage() {

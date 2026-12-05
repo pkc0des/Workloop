@@ -84,7 +84,7 @@
 
             <div id="message-list" class="panel__body project--{{ project.color }}">
                 {% for message in project_messages %}
-                    <article class="msg-row{% if not message.is_read %} is-unread{% endif %}">
+                    <article class="msg-row{% if not message.is_read and message.sender != request.user %} is-unread{% endif %}">
                         <span class="msg-row__dot" aria-hidden="true"></span>
                         <div class="row__main">
                             <div class="row__title">{% if message.sender %}{{ message.sender.username }}{% else %}Deleted user{% endif %}</div>
