@@ -83,4 +83,7 @@ def send_message(request):
     else:
         return JsonResponse({"error": "Invalid message!"}, status=400)
 
-    
+@login_required
+def settings_view(request):
+    return render(request, "dashboard/settings.html")
+

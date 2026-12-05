@@ -58,7 +58,6 @@ sendMessageForm.onsubmit = async (event) => {
     } finally {
         sendMessageButton.disabled = false
     }
-    
 }
 
 function resetMessage() {

@@ -1,0 +1,88 @@
+{% extends "core/layout.html" %}
+{% load static %}
+
+{% block title %}Settings · Workloop{% endblock %}
+{% block body_class %}page-app{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'core/css/forms.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/settings.css' %}">{% endblock %}
+
+{% block nav_links %}{% endblock %}
+
+{% block body %}
+<div class="app">
+
+    {% include "dashboard/_sidebar.html" with active="settings" %}
+
+    <div class="app__main">
+
+        <header class="dash-head">
+            <div>
+                <span class="eyebrow">Account</span>
+                <h1 class="dash-title">Settings</h1>
+                <p class="muted">Update your profile and see your account details.</p>
+            </div>
+        </header>
+
+        <div class="settings">
+
+            {# ---------- Profile ---------- #}
+            {# Inputs use the User field names, prefilled from the logged-in user #}
+            <form class="panel settings__card" method="post" action="{% url 'settings' %}" novalidate>
+                {% csrf_token %}
+                <header class="settings__head">
+                    <h2>Profile</h2>
+                    <p class="muted">How you appear to clients.</p>
+                </header>
+
+                <div class="settings__body settings__grid">
+                    <div class="field">
+                        <label for="id_first_name">First name</label>
+                        <input id="id_first_name" type="text" name="first_name" value="{{ user.first_name }}" autocomplete="given-name">
+                    </div>
+                    <div class="field">
+                        <label for="id_last_name">Last name</label>
+                        <input id="id_last_name" type="text" name="last_name" value="{{ user.last_name }}" autocomplete="family-name">
+                    </div>
+                    <div class="field">
+                        <label for="id_username">Username</label>
+                        <input id="id_username" type="text" name="username" value="{{ user.username }}" autocomplete="username" required>
+                    </div>
+                    <div class="field">
+                        <label for="id_email">Email</label>
+                        <input id="id_email" type="email" name="email" value="{{ user.email }}" autocomplete="email">
+                    </div>
+                </div>
+
+                <footer class="settings__actions">
+                    <button class="btn btn--primary" type="submit">Save changes</button>
+                </footer>
+            </form>
+
+            {# ---------- Account (read only) ---------- #}
+            <section class="panel settings__card">
+                <header class="settings__head">
+                    <h2>Account</h2>
+                    <p class="muted">Details you can't change here.</p>
+                </header>
+
+                <dl class="settings__list">
+                    <div class="settings__row">
+                        <dt>Role</dt>
+                        <dd><span class="settings__tag">{{ user.get_role_display }}</span></dd>
+                    </div>
+                    <div class="settings__row">
+                        <dt>Member since</dt>
+                        <dd>{{ user.date_joined|date:"F j, Y" }}</dd>
+                    </div>
+                    <div class="settings__row">
+                        <dt>Password</dt>
+                        <dd><a class="panel__link" href="#">Change password</a></dd>{# route: password change #}
+                    </div>
+                </dl>
+            </section>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
