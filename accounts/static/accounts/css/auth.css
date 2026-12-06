@@ -35,6 +35,45 @@
 .auth__switch a { color: #8ea2ff; font-weight: 600; text-decoration: none; }
 .auth__switch a:hover { text-decoration: underline; }
 
+/* ---------- Role signup (register.html) ---------- */
+.auth__eyebrow {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #8ea2ff;
+    background: rgba(47, 85, 255, .14);
+    border: 1px solid rgba(47, 85, 255, .35);
+}
+/* Client card gets a warm tint so the two roles never look alike */
+.auth__card--client .auth__eyebrow {
+    color: #ffc27a;
+    background: rgba(255, 166, 61, .12);
+    border-color: rgba(255, 166, 61, .35);
+}
+.auth__card--client { border-top: 3px solid rgba(255, 166, 61, .6); }
+
+.auth__role-switch {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px dashed var(--border);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+.auth__role-switch strong { color: #8ea2ff; }
+.auth__card--client .auth__role-switch strong { color: #ffc27a; }
+.auth__role-switch:hover { background: var(--surface-2); }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
     .auth__card { padding: 28px 20px; }

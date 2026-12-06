@@ -3,38 +3,81 @@
 
 {% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/forms.css' %}">
 <link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'accounts/js/toggleRole.js' %}" defer></script>{% endblock %}
 
 {% block title %}Create your account · Workloop{% endblock %}
 {% block body_class %}page-auth{% endblock %}
 
 {% block body %}
 <section class="auth">
-    <div class="auth__card">
+
+    {# ---------- Freelancer signup (shown by default) ---------- #}
+    <div class="auth__card" id="freelancerSignupCard"{% if client_form.errors %} hidden{% endif %}>
+        <span class="auth__eyebrow">For freelancers</span>
         <h1 class="auth__title">Create your account</h1>
-        <p class="muted auth__sub">Free for up to 3 projects. No card needed.</p>
+        <p class="muted auth__sub">Run every project and talk to every client in one place. Free for up to 3 projects.</p>
 
         <form method="post" action="{% url 'register' %}" class="form" novalidate>
             {% csrf_token %}
+            <input type="hidden" name="role" value="freelancer">
 
-            {% if form.non_field_errors %}
+            {% if freelancer_form.non_field_errors %}
                 <div class="form__alert">
-                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                    {% for error in freelancer_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
                 </div>
             {% endif %}
 
-            {% for field in form %}
+            {% for field in freelancer_form %}{% if field.name != "role" %}
                 <div class="field{% if field.errors %} field--error{% endif %}">
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                     {{ field }}
                     {% for error in field.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
                     {% if field.help_text %}<div class="field__help">{{ field.help_text|safe }}</div>{% endif %}
                 </div>
-            {% endfor %}
+            {% endif %}{% endfor %}
 
-            <button class="btn btn--primary btn--block btn--lg" type="submit">Create account</button>
+            <button class="btn btn--primary btn--block btn--lg" type="submit">Create freelancer account</button>
         </form>
 
+        <button type="button" class="auth__role-switch js-role-switch" data-target="clientSignupCard">
+            Hiring a freelancer? <strong>Sign up as a client</strong>
+        </button>
         <p class="auth__switch muted">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
     </div>
+
+    {# ---------- Client signup ---------- #}
+    <div class="auth__card auth__card--client" id="clientSignupCard"{% if not client_form.errors %} hidden{% endif %}>
+        <span class="auth__eyebrow">For clients</span>
+        <h1 class="auth__title">Join as a client</h1>
+        <p class="muted auth__sub">Your freelancer adds you to projects. Follow progress and send messages here.</p>
+
+        <form method="post" action="{% url 'register' %}" class="form" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="role" value="client">
+
+            {% if client_form.non_field_errors %}
+                <div class="form__alert">
+                    {% for error in client_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+            {% endif %}
+
+            {% for field in client_form %}{% if field.name != "role" %}
+                <div class="field{% if field.errors %} field--error{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+                    {% if field.help_text %}<div class="field__help">{{ field.help_text|safe }}</div>{% endif %}
+                </div>
+            {% endif %}{% endfor %}
+
+            <button class="btn btn--primary btn--block btn--lg" type="submit">Create client account</button>
+        </form>
+
+        <button type="button" class="auth__role-switch js-role-switch" data-target="freelancerSignupCard">
+            Are you a freelancer? <strong>Sign up as a freelancer</strong>
+        </button>
+        <p class="auth__switch muted">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+    </div>
+
 </section>
 {% endblock %}
