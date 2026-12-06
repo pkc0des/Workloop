@@ -19,13 +19,15 @@
             <div>
                 <span class="eyebrow">Workspace</span>
                 <h1 class="dash-title">Projects</h1>
-                <p class="muted">Everything you're working on, in one place.</p>
+                <p class="muted">{% if role == "client" %}Every project a freelancer is doing for you, in one place.{% else %}Everything you're working on, in one place.{% endif %}</p>
             </div>
-            <div class="dash-actions">
-                <a class="btn btn--primary" href="{% url 'create_project' %}">
-                    <span aria-hidden="true" class="plus">+</span> Create project
-                </a>
-            </div>
+            {% if role != "client" %}
+                <div class="dash-actions">
+                    <a class="btn btn--primary" href="{% url 'create_project' %}">
+                        <span aria-hidden="true" class="plus">+</span> Create project
+                    </a>
+                </div>
+            {% endif %}
         </header>
 
         {% if projects %}
@@ -38,7 +40,7 @@
                         </div>
 
                         <h2 class="project-card__name">{{ project.name }}</h2>
-                        <p class="project-card__client">{{ project.client_name }}</p>
+                        <p class="project-card__client">{% if role == "client" %}With {{ project.owner.username }}{% else %}{{ project.client_name }}{% endif %}</p>
 
                         <div class="project-card__foot">
                             <span class="project-card__charge">${{ project.charge|floatformat:"-2g" }}</span>
@@ -56,8 +58,12 @@
                         <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg>
                     </span>
                     <h3>No projects yet</h3>
-                    <p class="muted">Create your first project to start tracking work and deadlines.</p>
-                    <a class="btn btn--primary" href="{% url 'create_project' %}">Create project</a>
+                    {% if role == "client" %}
+                        <p class="muted">When a freelancer adds you to a project, it shows up here.</p>
+                    {% else %}
+                        <p class="muted">Create your first project to start tracking work and deadlines.</p>
+                        <a class="btn btn--primary" href="{% url 'create_project' %}">Create project</a>
+                    {% endif %}
                 </div>
             </section>
         {% endif %}

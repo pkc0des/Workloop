@@ -6,7 +6,7 @@ from django.urls import reverse
 
 from .models import Project
 from .forms import ProjectForm, MessageForm
-from .utils import get_num_active_projects, get_num_unique_clients, get_yearly_revenue
+from .utils import get_num_active_projects, get_num_unique_clients, get_yearly_revenue, get_role
 
 # Create your views here.
 @login_required
@@ -20,12 +20,21 @@ def dashboard(request):
     return render(request, "dashboard/dashboard.html", {
         "project_count": num_active_projects,
         "client_count": num_clients,
-        "ytd_revenue": yearly_revenue
+        "ytd_revenue": yearly_revenue,
+        "role": get_role(user)
     })
 
 @login_required
 def create_project(request):
+    user = request.user
+    role = get_role(user)
+
+    if role == "client":
+        return redirect("view_projects")
+
     if request.method == "POST":
+       
+
         form = ProjectForm(request.POST)
         if form.is_valid():
             project = form.save(commit=False)
@@ -34,11 +43,11 @@ def create_project(request):
             return redirect("view_projects")
         else:
             return render(request, "dashboard/create_project.html", {
-                "form": form
+                "form": form,
             })
 
     return render(request, "dashboard/create_project.html", {
-        "form": ProjectForm()
+        "form": ProjectForm(),
     })
 
 @login_required
@@ -46,19 +55,22 @@ def view_projects(request):
     projects = Project.objects.filter(owner=request.user)
 
     return render(request, "dashboard/view_projects.html", {
-        "projects": projects
+        "projects": projects,
+        "role": get_role(request.user)
     })
 
 @login_required
 def view_project(request, project_id):
     project = get_object_or_404(Project, pk=project_id, owner=request.user)
+    role = get_role(request.user)
 
     # Must be called project_messages so it doesn't conflict with Django's built in 'messages'
     project_messages = project.messages.all() #type: ignore
 
     return render(request, "dashboard/view_project.html", {
         "project": project,
-        "project_messages": project_messages
+        "project_messages": project_messages,
+        "role": role
     })
 
 @login_required
@@ -85,5 +97,8 @@ def send_message(request):
 
 @login_required
 def settings_view(request):
-    return render(request, "dashboard/settings.html")
+    role = get_role(request.user)
+    return render(request, "dashboard/settings.html", {
+        "role": role
+    })
 

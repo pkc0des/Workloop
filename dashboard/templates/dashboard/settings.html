@@ -32,7 +32,7 @@
                 {% csrf_token %}
                 <header class="settings__head">
                     <h2>Profile</h2>
-                    <p class="muted">How you appear to clients.</p>
+                    <p class="muted">How you appear to {% if role == "client" %}your freelancers{% else %}your clients{% endif %}.</p>
                 </header>
 
                 <div class="settings__body settings__grid">
@@ -69,7 +69,7 @@
                 <dl class="settings__list">
                     <div class="settings__row">
                         <dt>Role</dt>
-                        <dd><span class="settings__tag">{{ user.get_role_display }}</span></dd>
+                        <dd><span class="settings__tag">{% if role == "client" %}Client{% else %}Freelancer{% endif %}</span></dd>
                     </div>
                     <div class="settings__row">
                         <dt>Member since</dt>

@@ -15,3 +15,6 @@ def get_yearly_revenue(user):
 
 def get_one_year_ago():
     return timezone.now() - timedelta(days=365)
+
+def get_role(user):
+    return (user.role).lower()

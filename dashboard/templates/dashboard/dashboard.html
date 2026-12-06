@@ -20,13 +20,17 @@
             <div>
                 <span class="eyebrow">Overview</span>
                 <h1 class="dash-title">Welcome back, {{ user.first_name|default:user.username }}</h1>
-                <p class="muted">Here's where your freelance work stands today.</p>
+                <p class="muted">{% if role == "client" %}Here's how the work you've hired out is going.{% else %}Here's where your freelance work stands today.{% endif %}</p>
             </div>
             <div class="dash-actions">
-                <a class="btn btn--ghost" href="{% url 'view_projects' %}">View projects</a>
-                <a class="btn btn--primary" href="{% url 'create_project' %}">
-                    <span aria-hidden="true" class="plus">+</span> Create project
-                </a>
+                {% if role == "client" %}
+                    <a class="btn btn--primary" href="{% url 'view_projects' %}">View your projects</a>
+                {% else %}
+                    <a class="btn btn--ghost" href="{% url 'view_projects' %}">View projects</a>
+                    <a class="btn btn--primary" href="{% url 'create_project' %}">
+                        <span aria-hidden="true" class="plus">+</span> Create project
+                    </a>
+                {% endif %}
             </div>
         </header>
 
@@ -40,7 +44,7 @@
                     <span class="stat__label">Active projects</span>
                 </div>
                 <div class="stat__value">{{ project_count }}</div>
-                <p class="stat__foot">In progress right now</p>
+                <p class="stat__foot">{% if role == "client" %}Being worked on for you{% else %}In progress right now{% endif %}</p>
             </article>
 
             <article class="stat">
@@ -48,10 +52,10 @@
                     <span class="stat__icon stat__icon--violet">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>
                     </span>
-                    <span class="stat__label">Clients</span>
+                    <span class="stat__label">{% if role == "client" %}Freelancers{% else %}Clients{% endif %}</span>
                 </div>
                 <div class="stat__value">{{ client_count }}</div>
-                <p class="stat__foot">People you work with</p>
+                <p class="stat__foot">{% if role == "client" %}People you've hired{% else %}People you work with{% endif %}</p>
             </article>
 
             <article class="stat{% if unread_count %} stat--alert{% endif %}">
@@ -62,7 +66,7 @@
                     <span class="stat__label">Unread messages</span>
                 </div>
                 <div class="stat__value">{{ unread_count }}</div>
-                <p class="stat__foot">{% if unread_count %}Clients are waiting on you{% else %}You're all caught up{% endif %}</p>
+                <p class="stat__foot">{% if unread_count %}{% if role == "client" %}New updates from your freelancers{% else %}Clients are waiting on you{% endif %}{% else %}You're all caught up{% endif %}</p>
             </article>
 
             <article class="stat stat--featured">
@@ -70,10 +74,10 @@
                     <span class="stat__icon stat__icon--green">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                     </span>
-                    <span class="stat__label">Revenue this year</span>
+                    <span class="stat__label">{% if role == "client" %}Spent this year{% else %}Revenue this year{% endif %}</span>
                 </div>
                 <div class="stat__value"><span class="stat__currency">$</span>{{ ytd_revenue|floatformat:"0g" }}</div>
-                <p class="stat__foot">Paid invoices since Jan 1</p>
+                <p class="stat__foot">{% if role == "client" %}Invoices you've paid since Jan 1{% else %}Paid invoices since Jan 1{% endif %}</p>
             </article>
         </section>
 
@@ -92,7 +96,7 @@
                             <span class="status-dot status-dot--{{ project.status }}" aria-hidden="true"></span>
                             <div class="row__main">
                                 <div class="row__title">{{ project.name }}</div>
-                                <div class="row__meta">{{ project.client_name }}</div>
+                                <div class="row__meta">{% if role == "client" %}With {{ project.owner.username }}{% else %}{{ project.client_name }}{% endif %}</div>
                             </div>
                             <span class="status status--{{ project.status }}">{{ project.status|capfirst }}</span>
                             <span class="row__date">{% if project.due_date %}Due {{ project.due_date|date:"M j" }}{% endif %}</span>
@@ -103,8 +107,12 @@
                                 <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg>
                             </span>
                             <h3>No projects yet</h3>
-                            <p class="muted">Create your first project to start tracking work and deadlines.</p>
-                            <a class="btn btn--primary" href="{% url 'create_project' %}">Create project</a>
+                            {% if role == "client" %}
+                                <p class="muted">When a freelancer adds you to a project, it shows up here.</p>
+                            {% else %}
+                                <p class="muted">Create your first project to start tracking work and deadlines.</p>
+                                <a class="btn btn--primary" href="{% url 'create_project' %}">Create project</a>
+                            {% endif %}
                         </div>
                     {% endfor %}
                 </div>
@@ -135,7 +143,7 @@
                                 <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>
                             </span>
                             <h3>No messages yet</h3>
-                            <p class="muted">When clients reply to you, their messages show up here.</p>
+                            <p class="muted">{% if role == "client" %}When your freelancer messages you, it shows up here.{% else %}When clients reply to you, their messages show up here.{% endif %}</p>
                         </div>
                     {% endfor %}
                 </div>

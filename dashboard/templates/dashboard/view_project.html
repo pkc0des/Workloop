@@ -25,13 +25,13 @@
                 <span class="project-hero__chip" aria-hidden="true"></span>
             </div>
             <h1 class="project-hero__name">{{ project.name }}</h1>
-            <p class="project-hero__client">for <strong>{{ project.client_name }}</strong></p>
+            <p class="project-hero__client">{% if role == "client" %}by <strong>{{ project.owner.username }}</strong>{% else %}for <strong>{{ project.client_name }}</strong>{% endif %}</p>
         </header>
 
         {# ---------- Key facts ---------- #}
         <section class="facts" aria-label="Project details">
             <div class="fact">
-                <span class="fact__label">Charge</span>
+                <span class="fact__label">{% if role == "client" %}Cost{% else %}Charge{% endif %}</span>
                 <span class="fact__value">${{ project.charge|floatformat:"-2g" }}</span>
             </div>
             <div class="fact">
@@ -61,9 +61,9 @@
             <form id="send-message-form" class="composer project--{{ project.color }}" data-project-id="{{ project.id }}" data-send-url="{% url 'send_message' %}">
                 {% csrf_token %}
                 <div class="composer__box">
-                    <label for="message-content" class="sr-only">Message to {{ project.client_name }}</label>
+                    <label for="message-content" class="sr-only">Message to {% if role == "client" %}{{ project.owner.username }}{% else %}{{ project.client_name }}{% endif %}</label>
                     <textarea id="message-content" class="composer__input" name="content" rows="2" required
-                              placeholder="Write a message to {{ project.client_name }}…"></textarea>
+                              placeholder="Write a message to {% if role == "client" %}{{ project.owner.username }}{% else %}{{ project.client_name }}{% endif %}…"></textarea>
 
                     <div class="composer__bar">
                         <div class="composer__meta">
@@ -71,7 +71,7 @@
                             <p id="send-message-status" class="composer__status" role="status" aria-live="polite"></p>
                             <span class="composer__hint">
                                 <span class="composer__to-dot" aria-hidden="true"></span>
-                                To <strong>{{ project.client_name }}</strong>
+                                To <strong>{% if role == "client" %}{{ project.owner.username }}{% else %}{{ project.client_name }}{% endif %}</strong>
                             </span>
                         </div>
                         <button id="send-message-btn" type="submit" class="composer__send" aria-label="Send message">
@@ -98,7 +98,7 @@
                             <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>
                         </span>
                         <h3>No messages yet</h3>
-                        <p class="muted">Conversation with {{ project.client_name }} about this project will show up here.</p>
+                        <p class="muted">Conversation with {% if role == "client" %}{{ project.owner.username }}, your freelancer,{% else %}{{ project.client_name }}{% endif %} about this project will show up here.</p>
                     </div>
                 {% endfor %}
             </div>
