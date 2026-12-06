@@ -45,10 +45,13 @@
                     </div>
 
                     <div class="field{% if form.client.errors %} field--error{% endif %}">
-                        <label for="{{ form.client.id_for_label }}">Client</label>
-                        {{ form.client }}
+                        <label for="{{ form.client.id_for_label }}">Client email <span class="field__optional">(optional)</span></label>
+                        {# Drawn by hand as an email box; the form looks the client up by this email #}
+                        <input type="email" name="{{ form.client.html_name }}" id="{{ form.client.id_for_label }}"
+                               value="{% if form.client.value %}{{ form.client.value }}{% endif %}"
+                               placeholder="client@example.com" autocomplete="off">
                         {% for error in form.client.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
-                        <p class="field__help">They need a Workloop client account.</p>
+                        <p class="field__help">The email on their Workloop client account. Leave it blank if they don't have one yet.</p>
                     </div>
 
                     <div class="field{% if form.charge.errors %} field--error{% endif %}">

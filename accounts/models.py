@@ -13,6 +13,8 @@ class User(AbstractUser):
         default=Role.FREELANCER,
     )
 
+    email = models.EmailField("email address", unique=True)
+
     @property
     def is_freelancer(self):
         return self.role == self.Role.FREELANCER
