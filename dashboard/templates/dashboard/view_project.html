@@ -25,7 +25,7 @@
                 <span class="project-hero__chip" aria-hidden="true"></span>
             </div>
             <h1 class="project-hero__name">{{ project.name }}</h1>
-            <p class="project-hero__client">{% if role == "client" %}by <strong>{{ project.owner.username }}</strong>{% else %}for <strong>{{ project.client_name }}</strong>{% endif %}</p>
+            <p class="project-hero__client">{% if role == "client" %}by <strong>{{ project.owner.username }}</strong>{% elif project.client %}for <strong>{{ project.client.username }}</strong>{% else %}No client yet{% endif %}</p>
         </header>
 
         {# ---------- Key facts ---------- #}
@@ -61,9 +61,9 @@
             <form id="send-message-form" class="composer project--{{ project.color }}" data-project-id="{{ project.id }}" data-send-url="{% url 'send_message' %}">
                 {% csrf_token %}
                 <div class="composer__box">
-                    <label for="message-content" class="sr-only">Message to {% if role == "client" %}{{ project.owner.username }}{% else %}{{ project.client_name }}{% endif %}</label>
+                    <label for="message-content" class="sr-only">{% if role == "client" or project.client %}Message to {% if role == "client" %}{{ project.owner.username }}{% elif project.client %}{{ project.client.username }}{% endif %}{% else %}Message about this project{% endif %}</label>
                     <textarea id="message-content" class="composer__input" name="content" rows="2" required
-                              placeholder="Write a message to {% if role == "client" %}{{ project.owner.username }}{% else %}{{ project.client_name }}{% endif %}…"></textarea>
+                              placeholder="{% if role == "client" or project.client %}Write a message to {% if role == "client" %}{{ project.owner.username }}{% elif project.client %}{{ project.client.username }}{% endif %}…{% else %}Write a note about this project…{% endif %}"></textarea>
 
                     <div class="composer__bar">
                         <div class="composer__meta">
@@ -71,7 +71,7 @@
                             <p id="send-message-status" class="composer__status" role="status" aria-live="polite"></p>
                             <span class="composer__hint">
                                 <span class="composer__to-dot" aria-hidden="true"></span>
-                                To <strong>{% if role == "client" %}{{ project.owner.username }}{% else %}{{ project.client_name }}{% endif %}</strong>
+                                {% if role == "client" or project.client %}To <strong>{% if role == "client" %}{{ project.owner.username }}{% elif project.client %}{{ project.client.username }}{% endif %}</strong>{% else %}No client yet{% endif %}
                             </span>
                         </div>
                         <button id="send-message-btn" type="submit" class="composer__send" aria-label="Send message">
@@ -98,7 +98,7 @@
                             <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>
                         </span>
                         <h3>No messages yet</h3>
-                        <p class="muted">Conversation with {% if role == "client" %}{{ project.owner.username }}, your freelancer,{% else %}{{ project.client_name }}{% endif %} about this project will show up here.</p>
+                        <p class="muted">{% if role == "client" %}Conversation with {{ project.owner.username }}, your freelancer, about this project will show up here.{% elif project.client %}Conversation with {{ project.client.username }} about this project will show up here.{% else %}Add a client to this project to start a conversation.{% endif %}</p>
                     </div>
                 {% endfor %}
             </div>

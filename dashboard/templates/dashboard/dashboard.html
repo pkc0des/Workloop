@@ -96,7 +96,7 @@
                             <span class="status-dot status-dot--{{ project.status }}" aria-hidden="true"></span>
                             <div class="row__main">
                                 <div class="row__title">{{ project.name }}</div>
-                                <div class="row__meta">{% if role == "client" %}With {{ project.owner.username }}{% else %}{{ project.client_name }}{% endif %}</div>
+                                <div class="row__meta">{% if role == "client" %}With {{ project.owner.username }}{% else %}{% if project.client %}{{ project.client.username }}{% else %}No client yet{% endif %}{% endif %}</div>
                             </div>
                             <span class="status status--{{ project.status }}">{{ project.status|capfirst }}</span>
                             <span class="row__date">{% if project.due_date %}Due {{ project.due_date|date:"M j" }}{% endif %}</span>

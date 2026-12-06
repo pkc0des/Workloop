@@ -29,7 +29,7 @@ class Project(models.Model):
         max_digits=8,
         decimal_places=2
     )
-    client_name = models.CharField(max_length=64)
+    client = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="client_projects", null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     color = models.CharField(
         max_length=20,

@@ -8,7 +8,7 @@ def get_num_active_projects(user):
     return Project.objects.filter(owner=user, status=Project.Status.ACTIVE).count()
 
 def get_num_unique_clients(user):
-    return Project.objects.filter(owner=user).aggregate(total=Count("client_name", distinct=True))["total"]
+    return Project.objects.filter(owner=user).aggregate(total=Count("client", distinct=True))["total"]
 
 def get_yearly_revenue(user):
     return Project.objects.filter(owner=user, created_at__gte=get_one_year_ago()).aggregate(total=Sum("charge"))["total"]

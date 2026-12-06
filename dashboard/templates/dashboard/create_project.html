@@ -44,10 +44,11 @@
                         {% for error in form.name.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
                     </div>
 
-                    <div class="field{% if form.client_name.errors %} field--error{% endif %}">
-                        <label for="{{ form.client_name.id_for_label }}">Client</label>
-                        {{ form.client_name }}
-                        {% for error in form.client_name.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+                    <div class="field{% if form.client.errors %} field--error{% endif %}">
+                        <label for="{{ form.client.id_for_label }}">Client</label>
+                        {{ form.client }}
+                        {% for error in form.client.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+                        <p class="field__help">They need a Workloop client account.</p>
                     </div>
 
                     <div class="field{% if form.charge.errors %} field--error{% endif %}">
