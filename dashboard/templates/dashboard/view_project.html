@@ -26,6 +26,21 @@
             </div>
             <h1 class="project-hero__name">{{ project.name }}</h1>
             <p class="project-hero__client">{% if role == "client" %}by <strong>{{ project.owner.username }}</strong>{% elif project.client %}for <strong>{{ project.client.username }}</strong>{% else %}No client yet{% endif %}</p>
+
+            {# ---------- Connect a client (freelancer, no client yet). No action: JS posts JSON to connect_client ---------- #}
+            {% if role != "client" and not project.client %}
+                <form id="connect-client-form" class="connect-client" data-project-id="{{ project.id }}" data-connect-url="{% url 'connect_client' %}" novalidate>
+                    {% csrf_token %}
+                    <label for="client-email" class="connect-client__label">Connect a client by the email on their Workloop account</label>
+                    <div class="connect-client__row">
+                        <input id="client-email" class="connect-client__input" type="email" name="client_email"
+                               placeholder="client@example.com" autocomplete="off" required>
+                        <button id="connect-client-btn" type="submit" class="btn btn--primary connect-client__btn">Connect client</button>
+                    </div>
+                    {# Empty until JS writes into it; add .is-error or .is-success for colour #}
+                    <p id="connect-client-status" class="connect-client__status" role="status" aria-live="polite"></p>
+                </form>
+            {% endif %}
         </header>
 
         {# ---------- Key facts ---------- #}

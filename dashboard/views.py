@@ -4,6 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
 
+from accounts.models import User
 from .models import Project
 from .forms import ProjectForm, MessageForm
 from .utils import get_num_active_projects, get_num_unique_clients, get_yearly_revenue, get_role
@@ -71,8 +72,29 @@ def view_project(request, project_id):
     return render(request, "dashboard/view_project.html", {
         "project": project,
         "project_messages": project_messages,
-        "role": role
+        "role": role,
     })
+
+@login_required
+def connect_client(request):
+    if request.method == "POST":
+        data = json.loads(request.body)
+        client_email = data.get('client_email')
+        project_id = data.get('project_id')
+
+        project = get_object_or_404(Project, pk=project_id, owner=request.user)
+        if project.client_id is not None: #type: ignore
+            return JsonResponse({"error": "This project already has a client"}, status=400)
+
+        client = User.objects.filter(email=client_email, role=User.Role.CLIENT).first()
+        if client is None:
+            return JsonResponse({"error": "No client account uses that email."}, status=404)
+    
+        project.client = client
+        project.save()
+        return JsonResponse({"message": "Successfully connected client."})
+
+    return JsonResponse({"error": "Request method must be POST."}, status=405)
 
 @login_required
 def send_message(request):
