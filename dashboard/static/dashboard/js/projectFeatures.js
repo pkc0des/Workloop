@@ -6,10 +6,67 @@ const sendMessageStatus = document.querySelector("#send-message-status");
 const messageList = document.querySelector("#message-list");
 const messagesEmpty = document.querySelector("#messages-empty");
 
+const connectClientForm = document.querySelector("#connect-client-form");
+const connectClientEmail = document.querySelector("#client-email");
+const connectClientButton = document.querySelector("#connect-client-btn");
+const connectClientStatus = document.querySelector("#connect-client-status");
+
 // IDs & Tokens & Misc
 const projectId = sendMessageForm.dataset.projectId;
 const csrfToken = sendMessageForm.querySelector("[name=csrfmiddlewaretoken]").value;
 const sendUrl = sendMessageForm.dataset.sendUrl;
+
+
+// Event Handlers
+if (connectClientForm) {
+    const connectUrl = connectClientForm.dataset.connectUrl;
+
+    connectClientForm.onsubmit = async (event) => {
+        event.preventDefault();
+
+        const clientEmail = connectClientEmail.value.trim();
+        // Check that the user actually entered a client email
+        if (!clientEmail) {
+            connectClientStatus.textContent = "Enter an email first.";
+            return;
+        }
+
+        // Disable connection form while the request is happening
+        connectClientButton.disabled = true;
+        connectClientStatus.textContent = "Connecting...";
+
+        // Create the payload to the server
+        const paylod = {
+            "client_email": clientEmail,
+            "project_id": Number(projectId)
+        }
+
+        try {
+            const response = await fetch(connectUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify(paylod)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                connectClientStatus.textContent = data.error || "Could not connect client.";
+                return;
+            }
+
+            location.reload();
+        } catch (error) {
+            connectClientStatus.textContent = "Could not connect client. Please check your connection and try again.";
+        } finally {
+            connectClientButton.disabled = false;
+        }
+    }
+}
+
 
 sendMessageForm.onsubmit = async (event) => {
     event.preventDefault();
@@ -60,6 +117,7 @@ sendMessageForm.onsubmit = async (event) => {
     }
 }
 
+// Utility Functions
 function resetMessage() {
     messageContent.value = '';
 }
