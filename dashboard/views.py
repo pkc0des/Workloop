@@ -13,16 +13,23 @@ from .utils import get_num_active_projects, get_num_unique_clients, get_yearly_r
 @login_required
 def dashboard(request):
     user = request.user
+    role = get_role(user)
 
-    num_active_projects = get_num_active_projects(user)
-    num_clients = get_num_unique_clients(user)
-    yearly_revenue = get_yearly_revenue(user)
+    if role == "client":
+        num_active_projects = get_num_active_projects(user, False)
+        num_clients = get_num_unique_clients(user, False)
+        yearly_revenue = get_yearly_revenue(user, False)
+    else:
+        num_active_projects = get_num_active_projects(user, True)
+        num_clients = get_num_unique_clients(user, True)
+        yearly_revenue = get_yearly_revenue(user, True)
+
 
     return render(request, "dashboard/dashboard.html", {
         "project_count": num_active_projects,
         "client_count": num_clients,
         "ytd_revenue": yearly_revenue,
-        "role": get_role(user)
+        "role": role
     })
 
 @login_required
@@ -54,17 +61,27 @@ def create_project(request):
 
 @login_required
 def view_projects(request):
-    projects = Project.objects.filter(owner=request.user)
+    role = get_role(request.user)
 
+    if role == "client":
+        projects = Project.objects.filter(client=request.user)
+    else:
+        projects = Project.objects.filter(owner=request.user)
+    
     return render(request, "dashboard/view_projects.html", {
         "projects": projects,
-        "role": get_role(request.user)
+        "role": role
     })
 
 @login_required
 def view_project(request, project_id):
-    project = get_object_or_404(Project, pk=project_id, owner=request.user)
     role = get_role(request.user)
+
+    if role == "client":
+        project = get_object_or_404(Project, pk=project_id, client=request.user)
+    else:
+        project = get_object_or_404(Project, pk=project_id, owner=request.user)
+    
 
     # Must be called project_messages so it doesn't conflict with Django's built in 'messages'
     project_messages = project.messages.all() #type: ignore
