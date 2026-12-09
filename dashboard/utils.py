@@ -1,7 +1,8 @@
 from django.utils import timezone
 from django.db.models import Sum, Count
 
-from .models import Project, Message
+from .models import Project
+from accounts.models import User
 
 def get_num_active_projects(user, freelancer):
     if freelancer:
@@ -19,4 +20,4 @@ def get_yearly_revenue(user, freelancer):
     return Project.objects.filter(client=user, created_at__year=timezone.now().year).aggregate(total=Sum("charge", default=0))["total"]
 
 def get_role(user):
-    return (user.role).lower()
+    return User.Role(user.role)

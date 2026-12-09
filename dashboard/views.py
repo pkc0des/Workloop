@@ -15,7 +15,7 @@ def dashboard(request):
     user = request.user
     role = get_role(user)
 
-    if role == "client":
+    if role == User.Role.CLIENT:
         num_active_projects = get_num_active_projects(user, False)
         num_clients = get_num_unique_clients(user, False)
         yearly_revenue = get_yearly_revenue(user, False)
@@ -37,7 +37,7 @@ def create_project(request):
     user = request.user
     role = get_role(user)
 
-    if role == "client":
+    if role == User.Role.CLIENT:
         return redirect("view_projects")
 
     if request.method == "POST":
@@ -63,7 +63,7 @@ def create_project(request):
 def view_projects(request):
     role = get_role(request.user)
 
-    if role == "client":
+    if role == User.Role.CLIENT:
         projects = Project.objects.filter(client=request.user)
     else:
         projects = Project.objects.filter(owner=request.user)
@@ -77,7 +77,7 @@ def view_projects(request):
 def view_project(request, project_id):
     role = get_role(request.user)
 
-    if role == "client":
+    if role == User.Role.CLIENT:
         project = get_object_or_404(Project, pk=project_id, client=request.user)
     else:
         project = get_object_or_404(Project, pk=project_id, owner=request.user)

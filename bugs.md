@@ -15,10 +15,8 @@ Fixed today: revenue is now year-to-date (`created_at__year`), and `Sum(..., def
 ### ~~3. Unused imports and helper~~ (FIXED 2026-12-08)
 - Removed `HttpResponseRedirect` and `reverse` from views.py, and `get_one_year_ago` and `timedelta` from utils.py.
 
-### 4. Role compared in two different styles
-- **dashboard/views.py:18, 40, 66, 80**: these compare against the string `"client"`.
-- **dashboard/views.py:113**: this uses `User.Role.CLIENT`. Pick one style; the enum fails loudly on typos.
-- **dashboard/utils.py:22**: `(user.role).lower()`. The `.lower()` isn't needed because the stored values are already lowercase. `User` also has `is_client` and `is_freelancer` properties (accounts/models.py:18-24).
+### ~~4. Role compared in two different styles~~ (FIXED 2026-12-08)
+- All views now compare against `User.Role.CLIENT`. `get_role` returns `User.Role(user.role)`, which raises `ValueError` on a bad value instead of silently picking a role.
 
 ### 5. Duplicated if/else in `dashboard()`
 - **dashboard/views.py:18-25**: the two branches differ only in `True`/`False`. Compute one boolean from `role` and call each helper once.
