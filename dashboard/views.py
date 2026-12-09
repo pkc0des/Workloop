@@ -15,15 +15,11 @@ def dashboard(request):
     user = request.user
     role = get_role(user)
 
-    if role == User.Role.CLIENT:
-        num_active_projects = get_num_active_projects(user, False)
-        num_clients = get_num_unique_clients(user, False)
-        yearly_revenue = get_yearly_revenue(user, False)
-    else:
-        num_active_projects = get_num_active_projects(user, True)
-        num_clients = get_num_unique_clients(user, True)
-        yearly_revenue = get_yearly_revenue(user, True)
+    is_freelancer = role == User.Role.FREELANCER
 
+    num_active_projects = get_num_active_projects(user, is_freelancer)
+    num_clients = get_num_unique_clients(user, is_freelancer)
+    yearly_revenue = get_yearly_revenue(user, is_freelancer)
 
     return render(request, "dashboard/dashboard.html", {
         "project_count": num_active_projects,
