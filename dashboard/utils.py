@@ -1,4 +1,3 @@
-from datetime import timedelta
 from django.utils import timezone
 from django.db.models import Sum, Count
 
@@ -18,9 +17,6 @@ def get_yearly_revenue(user, freelancer):
     if freelancer:
         return Project.objects.filter(owner=user, created_at__year=timezone.now().year).aggregate(total=Sum("charge", default=0))["total"]
     return Project.objects.filter(client=user, created_at__year=timezone.now().year).aggregate(total=Sum("charge", default=0))["total"]
-
-def get_one_year_ago():
-    return timezone.now() - timedelta(days=365)
 
 def get_role(user):
     return (user.role).lower()
