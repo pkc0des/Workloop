@@ -14,11 +14,10 @@ def get_num_unique_clients(user, freelancer):
         return Project.objects.filter(owner=user).aggregate(total=Count("client", distinct=True))["total"]
     return Project.objects.filter(client=user).aggregate(total=Count("owner", distinct=True))["total"]
     
-
 def get_yearly_revenue(user, freelancer):
     if freelancer:
-        return Project.objects.filter(owner=user, created_at__gte=get_one_year_ago()).aggregate(total=Sum("charge"))["total"]
-    return Project.objects.filter(client=user, created_at__gte=get_one_year_ago()).aggregate(total=Sum("charge"))["total"]
+        return Project.objects.filter(owner=user, created_at__year=timezone.now().year).aggregate(total=Sum("charge", default=0))["total"]
+    return Project.objects.filter(client=user, created_at__year=timezone.now().year).aggregate(total=Sum("charge", default=0))["total"]
 
 def get_one_year_ago():
     return timezone.now() - timedelta(days=365)

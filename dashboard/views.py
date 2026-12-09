@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
+from django.db.models import Q
 
 from accounts.models import User
 from .models import Project
@@ -95,11 +96,18 @@ def view_project(request, project_id):
 @login_required
 def connect_client(request):
     if request.method == "POST":
-        data = json.loads(request.body)
+        try:
+            data = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Couldn't decode the JSON."}, status=400)
+        
         client_email = data.get('client_email')
         project_id = data.get('project_id')
 
-        project = get_object_or_404(Project, pk=project_id, owner=request.user)
+        project = Project.objects.filter(pk=project_id, owner=request.user).first()
+        if project is None: 
+            return JsonResponse({"error": "This project wasn't found."}, status=404)
+        
         if project.client_id is not None: #type: ignore
             return JsonResponse({"error": "This project already has a client"}, status=400)
 
@@ -117,12 +125,19 @@ def connect_client(request):
 def send_message(request):
 
     if request.method != "POST":
-        return JsonResponse({"error": "POST method required!"}, status=400)
+        return JsonResponse({"error": "POST method required!"}, status=405)
 
-    data = json.loads(request.body)
-    project_id = data.get('project_id')
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Couldn't decode the JSON."}, status=400)
     
-    project = get_object_or_404(Project, pk=project_id, owner=request.user)
+    project_id = data.get('project_id')
+    project = Project.objects.filter(Q(owner=request.user) | Q(client=request.user), pk=project_id).first()
+
+    if project is None:
+        return JsonResponse({"error": "This project wasn't found."}, status=404)
+
     form = MessageForm(data)
 
     if form.is_valid():
