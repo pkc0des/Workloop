@@ -4,15 +4,11 @@ Fixed today: revenue is now year-to-date (`created_at__year`), and `Sum(..., def
 
 ## Bugs
 
-### 1. JSON endpoints can return HTML errors, which breaks `response.json()` in the JS
-- **dashboard/views.py:99**: `data = json.loads(request.body)` in `connect_client`. An empty or broken body causes a 500 HTML page.
-- **dashboard/views.py:103**: `get_object_or_404(Project, pk=project_id, owner=request.user)`. A bad id returns an HTML 404.
-- **dashboard/views.py:123**: `data = json.loads(request.body)` in `send_message`. Same problem as line 99.
-- **dashboard/views.py:126**: `get_object_or_404(Project, Q(owner=...) | Q(client=...), pk=project_id)`. Same problem as line 103.
-- Hint: use `try/except json.JSONDecodeError` around `json.loads`. For the lookup, use `.filter(...).first()` and return your own `JsonResponse(..., status=404)`, the way line 107 already does for the client.
+### ~~1. JSON endpoints can return HTML errors, which breaks `response.json()` in the JS~~ (FIXED 2026-12-08)
+- Both `connect_client` and `send_message` now wrap `json.loads` in `try/except json.JSONDecodeError` (returns 400) and look up the project with `.filter(...).first()` plus a `None` check (returns 404).
 
-### 2. Wrong status code for a wrong HTTP method
-- **dashboard/views.py:121**: `send_message` returns `status=400`. It should be `405`, matching `connect_client` at line 115.
+### ~~2. Wrong status code for a wrong HTTP method~~ (FIXED 2026-12-08)
+- `send_message` now returns 405 for a non-POST request, matching `connect_client`.
 
 ## Cleanup
 
@@ -24,7 +20,7 @@ Fixed today: revenue is now year-to-date (`created_at__year`), and `Sum(..., def
 
 ### 4. Role compared in two different styles
 - **dashboard/views.py:19, 41, 67, 81**: these compare against the string `"client"`.
-- **dashboard/views.py:107**: this uses `User.Role.CLIENT`. Pick one style; the enum fails loudly on typos.
+- **dashboard/views.py:116**: this uses `User.Role.CLIENT`. Pick one style; the enum fails loudly on typos.
 - **dashboard/utils.py:26**: `(user.role).lower()`. The `.lower()` isn't needed because the stored values are already lowercase. `User` also has `is_client` and `is_freelancer` properties (accounts/models.py:18-24).
 
 ### 5. Duplicated if/else in `dashboard()`
