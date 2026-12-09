@@ -18,7 +18,7 @@ Fixed today: revenue is now year-to-date (`created_at__year`), and `Sum(..., def
 ### 4. Role compared in two different styles
 - **dashboard/views.py:18, 40, 66, 80**: these compare against the string `"client"`.
 - **dashboard/views.py:113**: this uses `User.Role.CLIENT`. Pick one style; the enum fails loudly on typos.
-- **dashboard/utils.py:26**: `(user.role).lower()`. The `.lower()` isn't needed because the stored values are already lowercase. `User` also has `is_client` and `is_freelancer` properties (accounts/models.py:18-24).
+- **dashboard/utils.py:22**: `(user.role).lower()`. The `.lower()` isn't needed because the stored values are already lowercase. `User` also has `is_client` and `is_freelancer` properties (accounts/models.py:18-24).
 
 ### 5. Duplicated if/else in `dashboard()`
 - **dashboard/views.py:18-25**: the two branches differ only in `True`/`False`. Compute one boolean from `role` and call each helper once.
