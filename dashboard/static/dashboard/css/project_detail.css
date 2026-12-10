@@ -392,3 +392,42 @@
     from { opacity: 0; scale: .92; }
     to   { opacity: 1; scale: 1; }
 }
+
+/* ---- Image attachments ---- */
+.composer__attach-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 10px;
+}
+
+.composer__attach {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color .15s, background .15s;
+}
+.composer__attach:hover { color: var(--text); background: var(--surface-2); }
+.composer__attach svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.composer__attach-name {
+    font-size: .8rem;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 180px;
+}
+
+.msg-row__image {
+    display: block;
+    max-width: min(320px, 100%);
+    border-radius: 8px;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+}

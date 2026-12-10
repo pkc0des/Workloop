@@ -36,7 +36,7 @@ if (connectClientForm) {
         connectClientStatus.textContent = "Connecting...";
 
         // Create the payload to the server
-        const paylod = {
+        const payload = {
             "client_email": clientEmail,
             "project_id": Number(projectId)
         }
@@ -48,7 +48,7 @@ if (connectClientForm) {
                     "Content-Type": "application/json",
                     "X-CSRFToken": csrfToken
                 },
-                body: JSON.stringify(paylod)
+                body: JSON.stringify(payload)
             });
 
             const data = await response.json();
@@ -82,22 +82,20 @@ sendMessageForm.onsubmit = async (event) => {
     sendMessageButton.disabled = true;
     sendMessageStatus.textContent = "Sending...";
 
-    // Retrieve message content & project_id
-    const payload = {
-        "project_id": Number(projectId),
-        "content": content
-    }
-
     // Send POST request
-
     try {
+        const formData = new FormData();
+        formData.append('project_id', projectId);
+        formData.append('content', content);
+        const imageFile = document.querySelector("#message-image-input")?.files[0]
+
+        if (imageFile) {
+            formData.append('image', imageFile)
+        }
         const response = await fetch(sendUrl, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": csrfToken
-            },
-            body: JSON.stringify(payload)
+            headers: {"X-CSRFToken": csrfToken},
+            body: formData
         });
 
         const data = await response.json();
@@ -107,7 +105,7 @@ sendMessageForm.onsubmit = async (event) => {
             return;
         }
 
-        createMessageDiv(data.sender, content)
+        createMessageDiv(data.sender, content, data.image_url)
         resetMessage();
         sendMessageStatus.textContent = ""
     } catch (error) {
@@ -120,11 +118,12 @@ sendMessageForm.onsubmit = async (event) => {
 // Utility Functions
 function resetMessage() {
     messageContent.value = '';
+    document.querySelector("#message-image-input").value = "";
 }
 
 // Builds the same markup as the {% for message in project_messages %} loop in
 // view_project.html, so the existing .msg-row styles apply automatically.
-function createMessageDiv(sender, content) {
+function createMessageDiv(sender, content, image=null) {
     // <article class="msg-row is-new">
     const messageContainer = document.createElement('article');
     messageContainer.className = 'msg-row is-new';
@@ -152,6 +151,14 @@ function createMessageDiv(sender, content) {
     const dateEl = document.createElement('span');
     dateEl.className = 'row__date';
     dateEl.textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+    if (image) {
+        const imgEl = document.createElement('img');
+        imgEl.className = 'msg-row__image';
+        imgEl.src = image;
+        imgEl.alt = 'Attached image';
+        main.append(imgEl);
+    }
 
     messageContainer.append(dot, main, dateEl);
 

@@ -49,6 +49,7 @@ class Message(models.Model):
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="sent_messages")
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="messages")
     content = models.TextField()
+    image = models.ImageField(upload_to="messages/", blank=True, null=True)
     is_read = models.BooleanField(blank=True, default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 

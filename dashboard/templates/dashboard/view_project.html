@@ -80,6 +80,14 @@
                     <textarea id="message-content" class="composer__input" name="content" rows="2" required
                               placeholder="{% if role == "client" or project.client %}Write a message to {% if role == "client" %}{{ project.owner.username }}{% elif project.client %}{{ project.client.username }}{% endif %}…{% else %}Write a note about this project…{% endif %}"></textarea>
 
+                    <div class="composer__attach-row">
+                        <label for="message-image-input" class="composer__attach" title="Attach image">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                            <span class="sr-only">Attach image</span>
+                        </label>
+                        <input type="file" id="message-image-input" name="image" accept="image/*" class="sr-only">
+                        <span id="attach-filename" class="composer__attach-name"></span>
+                    </div>
                     <div class="composer__bar">
                         <div class="composer__meta">
                             {# Empty until JS writes into it; the hint shows while it's empty #}
@@ -104,6 +112,9 @@
                         <div class="row__main">
                             <div class="row__title">{% if message.sender %}{{ message.sender.username }}{% else %}Deleted user{% endif %}</div>
                             <p class="msg-row__text">{{ message.content|linebreaksbr }}</p>
+                            {% if message.image %}
+                                <img class="msg-row__image" src="{{ message.image.url }}" alt="Attached image">
+                            {% endif %}
                         </div>
                         <span class="row__date">{{ message.created_at|date:"M j" }}</span>
                     </article>

@@ -23,4 +23,4 @@ class ProjectForm(ModelForm):
 class MessageForm(ModelForm):
     class Meta:
         model=Message
-        fields = ("content",)
+        fields = ("content", "image")

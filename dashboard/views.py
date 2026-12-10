@@ -127,18 +127,14 @@ def send_message(request):
     if request.method != "POST":
         return JsonResponse({"error": "POST method required!"}, status=405)
 
-    try:
-        data = json.loads(request.body)
-    except json.JSONDecodeError:
-        return JsonResponse({"error": "Couldn't decode the JSON."}, status=400)
-    
-    project_id = data.get('project_id')
+
+    project_id = request.POST.get('project_id')
     project = Project.objects.filter(Q(owner=request.user) | Q(client=request.user), pk=project_id).first()
 
     if project is None:
         return JsonResponse({"error": "This project wasn't found."}, status=404)
 
-    form = MessageForm(data)
+    form = MessageForm(request.POST, request.FILES)
 
     if form.is_valid():
         message = form.save(commit=False)
@@ -146,7 +142,7 @@ def send_message(request):
         message.project = project
         message.save()
 
-        return JsonResponse({"message": "Successfully sent message!", "sender": request.user.username}, status=200)
+        return JsonResponse({"message": "Successfully sent message!", "sender": request.user.username, "image_url": message.image.url if message.image else None}, status=200)
     else:
         return JsonResponse({"error": "Invalid message!"}, status=400)
 
