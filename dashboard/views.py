@@ -15,7 +15,7 @@ def dashboard(request):
     user = request.user
     role = get_role(user)
 
-    is_freelancer = role == User.Role.FREELANCER
+    is_freelancer = (role == User.Role.FREELANCER)
 
     num_active_projects = get_num_active_projects(user, is_freelancer)
     num_clients = get_num_unique_clients(user, is_freelancer)
@@ -37,20 +37,16 @@ def create_project(request):
         return redirect("view_projects")
 
     if request.method == "POST":
-       
-
         form = ProjectForm(request.POST)
         if form.is_valid():
             project = form.save(commit=False)
             project.owner = request.user
-
             project.save()
             return redirect("view_projects")
-        else:
-            return render(request, "dashboard/create_project.html", {
-                "form": form,
-            })
-
+        return render(request, "dashboard/create_project.html", {
+            "form": form,
+        })
+    
     return render(request, "dashboard/create_project.html", {
         "form": ProjectForm(),
     })
