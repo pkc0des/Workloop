@@ -153,3 +153,24 @@ def settings_view(request):
         "role": role
     })
 
+@login_required
+def approve_review(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method is required for this route"}, status=405)
+
+    data = json.loads(request.body)
+
+    project_id = data.get('project_id')
+    completed = data.get('completed')
+    project = Project.objects.filter(pk=project_id, client=request.user).first()
+
+    if not project:
+        return JsonResponse({"error": "Could not retrieve the project."}, status=404)
+
+    if completed:
+        project.status = Project.Status.DONE
+        project.save()
+        return JsonResponse({"message": "Successfully marked project as done."}, status=200)
+
+    project.status = Project.Status.ACTIVE
+    return JsonResponse({"message": "Successfully validated update."}, status=200)
