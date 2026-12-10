@@ -3,8 +3,8 @@ Shared app sidebar. Include it with the current section, e.g.
 include "dashboard/_sidebar.html" with active="overview"
 active: overview | projects | settings (add more as their pages exist)
 Needs the `role` context variable from every view that includes it ("freelancer" or "client").
+Optional `num_unread_messages`: the Projects badge is hidden when it is missing or 0.
 {% endcomment %}
-{# Links marked href="#" are waiting on routes that don't exist yet (see the hand-over list) #}
 <aside class="sidebar" aria-label="App">
     <nav class="sidebar__nav">
         <span class="sidebar__label">Workspace</span>
@@ -16,19 +16,8 @@ Needs the `role` context variable from every view that includes it ("freelancer"
         <a class="sidebar__link{% if active == "projects" %} is-active{% endif %}" href="{% url 'view_projects' %}"{% if active == "projects" %} aria-current="page"{% endif %}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
             Projects
-        </a>
-        <a class="sidebar__link" href="#">{# route: clients #}
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>
-            {% if role == "client" %}Freelancers{% else %}Clients{% endif %}
-        </a>
-        <a class="sidebar__link" href="#">{# route: messages #}
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>
-            Messages
-            {% if unread_count %}<span class="sidebar__badge">{{ unread_count }}</span>{% endif %}
-        </a>
-        <a class="sidebar__link" href="#">{# route: invoices #}
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
-            Invoices
+            {# num_unread_messages: unread messages across all the user's projects, from the view #}
+            {% if num_unread_messages %}<span class="sidebar__badge">{{ num_unread_messages }}</span>{% endif %}
         </a>
 
         <span class="sidebar__label">Account</span>
