@@ -7,7 +7,7 @@ from django.db.models import Q
 from accounts.models import User
 from .models import Project
 from .forms import ProjectForm, MessageForm
-from .utils import get_num_active_projects, get_num_unique_clients, get_yearly_revenue, get_role
+from .utils import get_num_active_projects, get_num_unique_clients, get_yearly_revenue, get_role, mark_messages_read, get_num_unread_messages
 
 # Create your views here.
 @login_required
@@ -20,11 +20,13 @@ def dashboard(request):
     num_active_projects = get_num_active_projects(user, is_freelancer)
     num_clients = get_num_unique_clients(user, is_freelancer)
     yearly_revenue = get_yearly_revenue(user, is_freelancer)
+    num_unread_messages = get_num_unread_messages(user)
 
     return render(request, "dashboard/dashboard.html", {
         "project_count": num_active_projects,
         "client_count": num_clients,
         "ytd_revenue": yearly_revenue,
+        "num_unread_messages": num_unread_messages,
         "role": role
     })
 
@@ -59,15 +61,19 @@ def view_projects(request):
         projects = Project.objects.filter(client=request.user)
     else:
         projects = Project.objects.filter(owner=request.user)
-    
+
+    num_unread_messages = get_num_unread_messages(request.user)
+
     return render(request, "dashboard/view_projects.html", {
         "projects": projects,
-        "role": role
+        "role": role,
+        "num_unread_messages": num_unread_messages
     })
 
 @login_required
 def view_project(request, project_id):
-    role = get_role(request.user)
+    user = request.user
+    role = get_role(user)
 
     if role == User.Role.CLIENT:
         project = get_object_or_404(Project, pk=project_id, client=request.user)
@@ -76,12 +82,15 @@ def view_project(request, project_id):
     
 
     # Must be called project_messages so it doesn't conflict with Django's built in 'messages'
-    project_messages = project.messages.all() #type: ignore
-
+    project_messages = list(project.messages.all() )#type: ignore
+    mark_messages_read(user, project)
+    num_unread_messages = get_num_unread_messages(user)
+    
     return render(request, "dashboard/view_project.html", {
         "project": project,
         "project_messages": project_messages,
-        "role": role,
+        "num_unread_messages": num_unread_messages,
+        "role": role
     })
 
 @login_required

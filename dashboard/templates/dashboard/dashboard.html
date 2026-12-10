@@ -58,15 +58,15 @@
                 <p class="stat__foot">{% if role == "client" %}People you've hired{% else %}People you work with{% endif %}</p>
             </article>
 
-            <article class="stat{% if unread_count %} stat--alert{% endif %}">
+            <article class="stat{% if num_unread_messages %} stat--alert{% endif %}">
                 <div class="stat__top">
                     <span class="stat__icon stat__icon--amber">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>
                     </span>
                     <span class="stat__label">Unread messages</span>
                 </div>
-                <div class="stat__value">{{ unread_count }}</div>
-                <p class="stat__foot">{% if unread_count %}{% if role == "client" %}New updates from your freelancers{% else %}Clients are waiting on you{% endif %}{% else %}You're all caught up{% endif %}</p>
+                <div class="stat__value">{{ num_unread_messages }}</div>
+                <p class="stat__foot">{% if num_unread_messages %}{% if role == "client" %}New updates from your freelancers{% else %}Clients are waiting on you{% endif %}{% else %}You're all caught up{% endif %}</p>
             </article>
 
             <article class="stat stat--featured">
