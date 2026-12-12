@@ -33,3 +33,6 @@ def get_num_unread_messages(user):
 
 def get_role(user):
     return User.Role(user.role)
+
+def get_status(project):
+    return Project.Status(project.status)

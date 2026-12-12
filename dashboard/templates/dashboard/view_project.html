@@ -4,7 +4,7 @@
 {% block title %}{{ project.name }} · Workloop{% endblock %}
 {% block body_class %}page-app{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
-<link rel="stylesheet" href="{% static 'dashboard/css/project_detail.css' %}?v=2">{% endblock %}
+<link rel="stylesheet" href="{% static 'dashboard/css/project_detail.css' %}?v=3">{% endblock %}
 {% block extra_js %}<script src="{% static 'dashboard/js/projectFeatures.js' %}" defer></script>{% endblock %}
 
 {% block nav_links %}{% endblock %}
@@ -39,6 +39,30 @@
                     </div>
                     {# Empty until JS writes into it; add .is-error or .is-success for colour #}
                     <p id="connect-client-status" class="connect-client__status" role="status" aria-live="polite"></p>
+                </form>
+            {% endif %}
+
+            {# ---------- Approve this version (client, project in review). No action: JS posts JSON to approve_review ---------- #}
+            {% if role == "client" and status == "review" %}
+                <form id="approve-version-form" class="approve-version" data-approve-url="{% url 'approve_review' %}" novalidate>
+                    {% csrf_token %}
+                    <div class="approve-version__head">
+                        <span class="approve-version__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        <div>
+                            <p class="approve-version__title">{{ project.owner.username }} sent this for your review</p>
+                            <p class="approve-version__sub">Approve it with a short note. Your note is posted to the messages below.</p>
+                        </div>
+                    </div>
+                    <label for="approve-version-feedback" class="sr-only">Approval note to {{ project.owner.username }}</label>
+                    <textarea id="approve-version-feedback" class="approve-version__input" name="message" rows="2"
+                              placeholder="Looks great, approved!" required></textarea>
+                    <div class="approve-version__bar">
+                        {# Empty until JS writes into it; add .is-error or .is-success for colour #}
+                        <p id="approve-version-status" class="approve-version__status" role="status" aria-live="polite"></p>
+                        <button id="approve-version-btn" type="submit" class="btn btn--primary approve-version__btn">Approve version</button>
+                    </div>
                 </form>
             {% endif %}
         </header>

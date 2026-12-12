@@ -87,6 +87,67 @@
 .connect-client__status.is-error   { color: var(--danger); }
 .connect-client__status.is-success { color: var(--green); }
 
+/* ---------- Approve a version (inside the hero, client only, while in review) ----------
+   Amber like the "Review" status pill, so it reads as "this is waiting on you" */
+.approve-version {
+    position: relative;
+    margin-top: 22px;
+    max-width: 560px;
+    padding: 16px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(251, 191, 36, .35);
+    background: rgba(251, 191, 36, .06);
+}
+.approve-version__head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.approve-version__icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(251, 191, 36, .16);
+    color: var(--amber);
+}
+.approve-version__icon svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.approve-version__title { margin: 0; font-weight: 600; color: var(--text); }
+.approve-version__sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.approve-version__input {
+    display: block;
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, .35);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    resize: vertical;
+}
+.approve-version__input::placeholder { color: var(--muted); }
+.approve-version__input:focus { outline: none; border-color: var(--amber); }
+.approve-version__bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+}
+.approve-version__status { margin: 0 auto 0 0; font-size: 13px; color: var(--muted); }
+.approve-version__status:empty { display: none; }
+.approve-version__status.is-error   { color: var(--danger); }
+.approve-version__status.is-success { color: var(--green); }
+.approve-version__btn { flex-shrink: 0; }
+.approve-version__btn:disabled { opacity: .6; cursor: progress; }
+
 /* ---------- Facts ---------- */
 .facts {
     display: grid;

@@ -7,7 +7,7 @@ from django.db.models import Q
 from accounts.models import User
 from .models import Project
 from .forms import ProjectForm, MessageForm
-from .utils import get_num_active_projects, get_num_unique_clients, get_yearly_revenue, get_role, mark_messages_read, get_num_unread_messages
+from .utils import get_num_active_projects, get_num_unique_clients, get_yearly_revenue, get_role, mark_messages_read, get_num_unread_messages, get_status
 
 # Create your views here.
 @login_required
@@ -74,6 +74,7 @@ def view_projects(request):
 def view_project(request, project_id):
     user = request.user
     role = get_role(user)
+    
 
     if role == User.Role.CLIENT:
         project = get_object_or_404(Project, pk=project_id, client=request.user)
@@ -85,12 +86,14 @@ def view_project(request, project_id):
     project_messages = list(project.messages.all() )#type: ignore
     mark_messages_read(user, project)
     num_unread_messages = get_num_unread_messages(user)
+    status = get_status(project)
     
     return render(request, "dashboard/view_project.html", {
         "project": project,
         "project_messages": project_messages,
         "num_unread_messages": num_unread_messages,
-        "role": role
+        "role": role,
+        "status": status
     })
 
 @login_required
