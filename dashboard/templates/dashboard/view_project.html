@@ -4,7 +4,7 @@
 {% block title %}{{ project.name }} · Workloop{% endblock %}
 {% block body_class %}page-app{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
-<link rel="stylesheet" href="{% static 'dashboard/css/project_detail.css' %}?v=3">{% endblock %}
+<link rel="stylesheet" href="{% static 'dashboard/css/project_detail.css' %}?v=4">{% endblock %}
 {% block extra_js %}<script src="{% static 'dashboard/js/projectFeatures.js' %}" defer></script>{% endblock %}
 
 {% block nav_links %}{% endblock %}
@@ -42,7 +42,8 @@
                 </form>
             {% endif %}
 
-            {# ---------- Approve this version (client, project in review). No action: JS posts JSON to approve_review ---------- #}
+            {# ---------- Review a version (client, project in review). No action: JS posts JSON to approve_review ---------- #}
+            {# The clicked button's value ("approve" or "changes") tells the view what the client decided #}
             {% if role == "client" and status == "review" %}
                 <form id="approve-version-form" class="approve-version" data-approve-url="{% url 'approve_review' %}" novalidate>
                     {% csrf_token %}
@@ -52,18 +53,46 @@
                         </span>
                         <div>
                             <p class="approve-version__title">{{ project.owner.username }} sent this for your review</p>
-                            <p class="approve-version__sub">Approve it with a short note. Your note is posted to the messages below.</p>
+                            <p class="approve-version__sub">Approve it, or tell them what to change. Your note is posted to the messages below.</p>
                         </div>
                     </div>
-                    <label for="approve-version-feedback" class="sr-only">Approval note to {{ project.owner.username }}</label>
+                    <label for="approve-version-feedback" class="sr-only">Note to {{ project.owner.username }}</label>
                     <textarea id="approve-version-feedback" class="approve-version__input" name="message" rows="2"
-                              placeholder="Looks great, approved!" required></textarea>
+                              placeholder="Add a note (needed if you're asking for changes)"></textarea>
+                    <label class="approve-version__check">
+                        <input id="approve-version-completed" type="checkbox" name="completed">
+                        <span>This is the final version, mark the project done</span>
+                    </label>
                     <div class="approve-version__bar">
                         {# Empty until JS writes into it; add .is-error or .is-success for colour #}
                         <p id="approve-version-status" class="approve-version__status" role="status" aria-live="polite"></p>
-                        <button id="approve-version-btn" type="submit" class="btn btn--primary approve-version__btn">Approve version</button>
+                        <button id="request-changes-btn" type="submit" name="decision" value="changes" class="btn approve-version__secondary">Request changes</button>
+                        <button id="approve-version-btn" type="submit" name="decision" value="approve" class="btn btn--primary approve-version__btn">Approve version</button>
                     </div>
                 </form>
+            {% endif %}
+
+            {# ---------- Submit for review (freelancer, client connected, project active). No action: JS posts JSON to submit_review ---------- #}
+            {% if role != "client" and project.client and status == "active" %}
+                <form id="submit-review-form" class="submit-review" data-submit-url="{% url 'submit_review' %}" novalidate>
+                    {% csrf_token %}
+                    <label for="submit-review-note" class="connect-client__label">Ready for {{ project.client.username }} to look at? Send this version for review.</label>
+                    <div class="connect-client__row">
+                        <input id="submit-review-note" class="connect-client__input" type="text" name="message"
+                               placeholder="Optional note, e.g. what changed" autocomplete="off" maxlength="500">
+                        <button id="submit-review-btn" type="submit" class="btn btn--primary connect-client__btn">Submit for review</button>
+                    </div>
+                    {# Empty until JS writes into it; add .is-error or .is-success for colour #}
+                    <p id="submit-review-status" class="connect-client__status" role="status" aria-live="polite"></p>
+                </form>
+            {% endif %}
+
+            {# ---------- Waiting on the client (freelancer, project in review) ---------- #}
+            {% if role != "client" and status == "review" %}
+                <p class="review-waiting">
+                    <span class="status-dot status-dot--review" aria-hidden="true"></span>
+                    <span>Waiting on <strong>{{ project.client.username }}</strong> to review this version.</span>
+                </p>
             {% endif %}
         </header>
 

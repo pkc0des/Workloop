@@ -2,10 +2,11 @@ import json
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
+from django.db import transaction
 from django.db.models import Q
 
 from accounts.models import User
-from .models import Project
+from .models import Project, Message
 from .forms import ProjectForm, MessageForm
 from .utils import get_num_active_projects, get_num_unique_clients, get_yearly_revenue, get_role, mark_messages_read, get_num_unread_messages, get_status
 
@@ -156,27 +157,88 @@ def settings_view(request):
         "role": role
     })
 
-@login_required
-def approve_version(request):
-    if request.method != "POST":
-        return JsonResponse({"error": "POST method is required for this route"}, status=405)
-
+def _load_json(request) -> dict | JsonResponse:
+    """Parse a JSON object from the request body, or return a 400 response to send back."""
     try:
         data = json.loads(request.body)
     except json.JSONDecodeError:
         return JsonResponse({"error": "Could not decode JSON."}, status=400)
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "Expected a JSON object."}, status=400)
+    return data
 
-    project_id = data.get('project_id')
-    project = Project.objects.filter(pk=project_id, client=request.user).first()
+@login_required
+def submit_review(request):
+    """Freelancer sends an active project to their client for review, with an optional note."""
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method is required for this route"}, status=405)
 
-    if not project:
+    data = _load_json(request)
+    if isinstance(data, JsonResponse):
+        return data
+
+    project = Project.objects.filter(pk=data.get('project_id'), owner=request.user).first()
+    if project is None:
+        return JsonResponse({"error": "This project wasn't found."}, status=404)
+
+    if project.client_id is None: #type: ignore
+        return JsonResponse({"error": "Connect a client before submitting for review."}, status=400)
+
+    if project.status != Project.Status.ACTIVE:
+        return JsonResponse({"error": "Only active projects can be submitted for review."}, status=400)
+
+    note = str(data.get('message') or "").strip()
+    content = f"Submitted a new version for review.\n\n{note}" if note else "Submitted a new version for review."
+
+    with transaction.atomic():
+        project.status = Project.Status.REVIEW
+        project.save()
+        Message.objects.create(sender=request.user, project=project, content=content)
+
+    return JsonResponse({"message": "Submitted for review."}, status=200)
+
+@login_required
+def approve_version(request):
+    """Client answers a review: approve (optionally finishing the project) or request changes."""
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method is required for this route"}, status=405)
+
+    data = _load_json(request)
+    if isinstance(data, JsonResponse):
+        return data
+
+    project = Project.objects.filter(pk=data.get('project_id'), client=request.user).first()
+    if project is None:
         return JsonResponse({"error": "Could not retrieve the project."}, status=404)
 
-    # if completed:
-    #     project.status = Project.Status.DONE
-    #     project.save()
-    #     return JsonResponse({"message": "Successfully marked project as done."}, status=200)
+    if project.status != Project.Status.REVIEW:
+        return JsonResponse({"error": "This project isn't waiting for your review."}, status=400)
 
-    project.status = Project.Status.ACTIVE
-    project.save()
-    return JsonResponse({"message": "Successfully validated update."}, status=200)
+    decision = data.get('decision', 'approve')
+    if decision not in ("approve", "changes"):
+        return JsonResponse({"error": "Unknown review decision."}, status=400)
+
+    note = str(data.get('message') or "").strip()
+
+    if decision == "changes":
+        if not note:
+            return JsonResponse({"error": "Tell your freelancer what to change."}, status=400)
+        new_status = Project.Status.ACTIVE
+        content = f"Requested changes.\n\n{note}"
+    elif data.get('completed') is True:
+        new_status = Project.Status.DONE
+        content = "Approved the final version and marked the project done."
+    else:
+        new_status = Project.Status.ACTIVE
+        content = "Approved this version."
+
+    if decision == "approve" and note:
+        content = f"{content}\n\n{note}"
+
+    # Status change and the thread message succeed or fail together
+    with transaction.atomic():
+        project.status = new_status
+        project.save()
+        Message.objects.create(sender=request.user, project=project, content=content)
+
+    return JsonResponse({"message": "Review saved.", "status": new_status}, status=200)

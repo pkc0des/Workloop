@@ -11,13 +11,127 @@ const connectClientEmail = document.querySelector("#client-email");
 const connectClientButton = document.querySelector("#connect-client-btn");
 const connectClientStatus = document.querySelector("#connect-client-status");
 
+const approveVersionForm = document.querySelector("#approve-version-form");
+const approveVersionMessage = document.querySelector("#approve-version-feedback");
+const approveVersionButton = document.querySelector("#approve-version-btn");
+const approveVersionStatus = document.querySelector("#approve-version-status");
+const approveVersionCompleted = document.querySelector("#approve-version-completed");
+
+const submitReviewForm = document.querySelector("#submit-review-form");
+const submitReviewNote = document.querySelector("#submit-review-note");
+const submitReviewButton = document.querySelector("#submit-review-btn");
+const submitReviewStatus = document.querySelector("#submit-review-status");
+
+const imageInput = document.querySelector("#message-image-input");
+const attachFilename = document.querySelector("#attach-filename");
+
 // IDs & Tokens & Misc
 const projectId = sendMessageForm.dataset.projectId;
 const csrfToken = sendMessageForm.querySelector("[name=csrfmiddlewaretoken]").value;
 const sendUrl = sendMessageForm.dataset.sendUrl;
 
-
 // Event Handlers
+if (approveVersionForm) {
+    const approveUrl = approveVersionForm.dataset.approveUrl;
+    const reviewButtons = approveVersionForm.querySelectorAll("button[type=submit]");
+
+    approveVersionForm.onsubmit = async (event) => {
+        event.preventDefault();
+
+        // Which button was clicked: "approve" or "changes"
+        const decision = event.submitter?.value || "approve";
+        const message = approveVersionMessage.value.trim();
+
+        if (decision === "changes" && !message) {
+            setStatus(approveVersionStatus, "Tell your freelancer what to change first.", "error");
+            approveVersionMessage.focus();
+            return;
+        }
+
+        reviewButtons.forEach((button) => button.disabled = true);
+        setStatus(approveVersionStatus, decision === "changes" ? "Sending your changes..." : "Approving...");
+
+        try {
+            // The server posts the note to the thread itself, so status and message can't get out of sync
+            const payload = {
+                "project_id": Number(projectId),
+                "decision": decision,
+                "message": message,
+                "completed": Boolean(approveVersionCompleted?.checked)
+            }
+
+            const response = await fetch(approveUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setStatus(approveVersionStatus, data.error || "Could not save your review.", "error");
+                return;
+            }
+
+            location.reload();
+        } catch {
+            setStatus(approveVersionStatus, "Could not save your review. Please check your connection and try again.", "error");
+        } finally {
+            reviewButtons.forEach((button) => button.disabled = false);
+        }
+    }
+}
+
+if (submitReviewForm) {
+    const submitReviewUrl = submitReviewForm.dataset.submitUrl;
+
+    submitReviewForm.onsubmit = async (event) => {
+        event.preventDefault();
+
+        submitReviewButton.disabled = true;
+        setStatus(submitReviewStatus, "Submitting...");
+
+        try {
+            const payload = {
+                "project_id": Number(projectId),
+                "message": submitReviewNote.value.trim()
+            }
+
+            const response = await fetch(submitReviewUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setStatus(submitReviewStatus, data.error || "Could not submit for review.", "error");
+                return;
+            }
+
+            location.reload();
+        } catch {
+            setStatus(submitReviewStatus, "Could not submit for review. Please check your connection and try again.", "error");
+        } finally {
+            submitReviewButton.disabled = false;
+        }
+    }
+}
+
+// Show the picked image's filename next to the paperclip
+if (imageInput && attachFilename) {
+    imageInput.onchange = () => {
+        attachFilename.textContent = imageInput.files[0]?.name || "";
+    }
+}
+
 if (connectClientForm) {
     const connectUrl = connectClientForm.dataset.connectUrl;
 
@@ -70,12 +184,17 @@ if (connectClientForm) {
 
 sendMessageForm.onsubmit = async (event) => {
     event.preventDefault();
+    await sendMessage();
 
+}
+
+// Utility Functions
+async function sendMessage() {
     const content = messageContent.value.trim();
 
     if (!content) {
         sendMessageStatus.textContent = "Write a message first.";
-        return;
+        return false;
     }
 
     // Lock the form while the request is happening
@@ -94,7 +213,7 @@ sendMessageForm.onsubmit = async (event) => {
         }
         const response = await fetch(sendUrl, {
             method: "POST",
-            headers: {"X-CSRFToken": csrfToken},
+            headers: { "X-CSRFToken": csrfToken },
             body: formData
         });
 
@@ -102,28 +221,37 @@ sendMessageForm.onsubmit = async (event) => {
 
         if (!response.ok) {
             sendMessageStatus.textContent = data.error || "Could not send message.";
-            return;
+            return false;
         }
 
         createMessageDiv(data.sender, content, data.image_url)
         resetMessage();
         sendMessageStatus.textContent = ""
+        return true;
     } catch (error) {
         sendMessageStatus.textContent = "Could not send message. Check your connection and try again."
+        return false;
     } finally {
         sendMessageButton.disabled = false
     }
-}
 
-// Utility Functions
+}
 function resetMessage() {
     messageContent.value = '';
-    document.querySelector("#message-image-input").value = "";
+    if (imageInput) imageInput.value = "";
+    if (attachFilename) attachFilename.textContent = "";
+}
+
+// Write a status line and colour it (.is-error / .is-success come from the CSS)
+function setStatus(element, text, kind = "") {
+    element.textContent = text;
+    element.classList.toggle("is-error", kind === "error");
+    element.classList.toggle("is-success", kind === "success");
 }
 
 // Builds the same markup as the {% for message in project_messages %} loop in
 // view_project.html, so the existing .msg-row styles apply automatically.
-function createMessageDiv(sender, content, image=null) {
+function createMessageDiv(sender, content, image = null) {
     // <article class="msg-row is-new">
     const messageContainer = document.createElement('article');
     messageContainer.className = 'msg-row is-new';
